@@ -10,30 +10,11 @@ const {
 |--------------------------------------------------------------------------
 */
 
-const BOOKING_SOCKET_EVENTS = Object.freeze({
-  SUBSCRIBE: "booking:subscribe",
-  UNSUBSCRIBE: "booking:unsubscribe",
-
-  NEW_BOOKING: "booking:new",
-  SEARCHING: "booking:searching",
-  VENDOR_ACCEPTED: "booking:vendor-accepted",
-  VENDOR_REJECTED: "booking:vendor-rejected",
-  COUNTER_OFFER_CREATED:
-    "booking:counter-offer-created",
-  COUNTER_OFFER_ACCEPTED:
-    "booking:counter-offer-accepted",
-  COUNTER_OFFER_REJECTED:
-    "booking:counter-offer-rejected",
-  DRIVER_ASSIGNED: "booking:driver-assigned",
-  STATUS_UPDATED: "booking:status-updated",
-  CANCELLED: "booking:cancelled",
-  EXPIRED: "booking:expired",
-
-  REQUEST_SYNC: "booking:request-sync",
-  SYNC_REQUIRED: "booking:sync-required",
-
-  ERROR: "booking:error"
-});
+const {
+  BOOKING_SOCKET_EVENTS
+} = require(
+  "../constants/socketEvents.constants"
+);
 
 /*
 |--------------------------------------------------------------------------

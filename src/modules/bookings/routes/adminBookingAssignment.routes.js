@@ -27,45 +27,6 @@ const {
 
 const router = express.Router();
 
-console.log(
-  "ADMIN BOOKING ASSIGNMENT ROUTE HANDLERS",
-  {
-    authenticate:
-      typeof authenticate,
-
-    requireAccountType:
-      typeof requireAccountType,
-
-    adminMiddleware:
-      typeof requireAccountType(
-        "admin"
-      ),
-
-    assignBooking:
-      typeof controller.assignBooking,
-
-    reassignDriver:
-      typeof controller.reassignDriver,
-
-    changeVehicle:
-      typeof controller.changeVehicle,
-
-    cancelAssignment:
-      typeof controller.cancelAssignment,
-
-    completeAssignment:
-      typeof controller.completeAssignment,
-
-    getAssignmentByBookingId:
-      typeof controller
-        .getAssignmentByBookingId,
-
-    getAssignmentById:
-      typeof controller
-        .getAssignmentById
-  }
-);
-
 /*
 |--------------------------------------------------------------------------
 | Assign Driver & Vehicle to Booking

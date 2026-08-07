@@ -428,21 +428,11 @@ const optionalIdCsvSchema =
         }
       );
 
-const bookingStatuses = [
-  "searching_vendor",
-  "counter_offer_pending",
-  "vendor_accepted",
-  "waiting_for_driver",
-  "confirmed",
-  "driver_on_the_way",
-  "driver_arrived",
-  "ride_started",
-  "ride_completed",
-  "cancelled_by_user",
-  "cancelled_by_vendor",
-  "cancelled_by_admin",
-  "expired"
-];
+const {
+  BOOKING_STATUS_VALUES: bookingStatuses
+} = require(
+  "../../../constants/bookingStatus.constants"
+);
 
 const optionalStatusSchema =
   optionalStringSchema(

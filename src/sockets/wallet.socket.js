@@ -10,22 +10,11 @@ const {
 |--------------------------------------------------------------------------
 */
 
-const WALLET_SOCKET_EVENTS = Object.freeze({
-  SUBSCRIBE: "wallet:subscribe",
-  UNSUBSCRIBE: "wallet:unsubscribe",
-  REQUEST_SYNC: "wallet:request-sync",
-
-  BALANCE_UPDATED: "wallet:balance-updated",
-  CREDITED: "wallet:credited",
-  DEBITED: "wallet:debited",
-  COMMISSION_DEDUCTED:
-    "wallet:commission-deducted",
-  REFUNDED: "wallet:refunded",
-  ADJUSTED: "wallet:adjusted",
-  LOW_BALANCE: "wallet:low-balance",
-
-  ERROR: "wallet:error"
-});
+const {
+  WALLET_SOCKET_EVENTS
+} = require(
+  "../constants/socketEvents.constants"
+);
 
 /*
 |--------------------------------------------------------------------------

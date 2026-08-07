@@ -20,10 +20,6 @@ const userRoutes = require(
   "./user.routes"
 );
 
-const bookingRideOtpRoutes = require(
-  "../modules/bookings/routes/bookingRideOtp.routes"
-);
-
 const router =
   express.Router();
 
@@ -133,37 +129,6 @@ router.use(
 router.use(
   "/user",
   userRoutes
-);
-
-/*
-|--------------------------------------------------------------------------
-| Ride Start OTP Routes
-|--------------------------------------------------------------------------
-|
-| bookingRideOtp.routes.js already contains:
-| /bookings/:bookingId/ride-start-otp/*
-|
-| Mounting it under each authenticated account prefix exposes:
-|
-| /api/admin/bookings/:bookingId/ride-start-otp/*
-| /api/vendor/bookings/:bookingId/ride-start-otp/*
-| /api/driver/bookings/:bookingId/ride-start-otp/*
-|
-*/
-
-router.use(
-  "/admin",
-  bookingRideOtpRoutes
-);
-
-router.use(
-  "/vendor",
-  bookingRideOtpRoutes
-);
-
-router.use(
-  "/driver",
-  bookingRideOtpRoutes
 );
 
 /*
