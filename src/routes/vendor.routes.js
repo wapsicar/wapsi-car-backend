@@ -1,0 +1,141 @@
+"use strict";
+
+const express = require(
+  "express"
+);
+
+/*
+|--------------------------------------------------------------------------
+| Authentication
+|--------------------------------------------------------------------------
+*/
+
+const vendorAuthRoutes = require(
+  "../modules/auth/routes/vendorAuth.routes"
+);
+
+/*
+|--------------------------------------------------------------------------
+| Booking Modules
+|--------------------------------------------------------------------------
+*/
+
+const vendorAcceptanceRoutes = require(
+  "../modules/bookings/routes/vendorAcceptance.routes"
+);
+
+const bookingAssignmentRoutes = require(
+  "../modules/bookings/routes/bookingAssignment.routes"
+);
+
+const vendorBookingQueryRoutes = require(
+  "../modules/bookings/routes/vendorBookingQuery.routes"
+);
+
+const bookingStatusRoutes = require(
+  "../modules/bookings/routes/bookingStatus.routes"
+);
+
+const bookingRideOtpRoutes = require(
+  "../modules/bookings/routes/bookingRideOtp.routes"
+);
+
+const bookingCancellationRoutes = require(
+  "../modules/bookings/routes/bookingCancellation.routes"
+);
+
+const router =
+  express.Router();
+
+/*
+|--------------------------------------------------------------------------
+| Vendor Authentication
+|--------------------------------------------------------------------------
+*/
+
+router.use(
+  "/auth",
+  vendorAuthRoutes
+);
+
+/*
+|--------------------------------------------------------------------------
+| Vendor Booking Acceptance
+|--------------------------------------------------------------------------
+*/
+
+router.use(
+  "/",
+  vendorAcceptanceRoutes
+);
+
+/*
+|--------------------------------------------------------------------------
+| Vendor Booking Assignment
+|--------------------------------------------------------------------------
+*/
+
+router.use(
+  "/",
+  bookingAssignmentRoutes
+);
+
+/*
+|--------------------------------------------------------------------------
+| Vendor Booking Query
+|--------------------------------------------------------------------------
+*/
+
+router.use(
+  "/bookings",
+  vendorBookingQueryRoutes
+);
+
+/*
+|--------------------------------------------------------------------------
+| Booking Status Operations
+|--------------------------------------------------------------------------
+*/
+
+router.use(
+  "/",
+  bookingStatusRoutes
+);
+
+/*
+|--------------------------------------------------------------------------
+| Booking Ride Start OTP Operations
+|--------------------------------------------------------------------------
+|
+| Endpoints:
+|
+| POST /api/vendor/bookings/:bookingId/ride-start-otp/send
+| POST /api/vendor/bookings/:bookingId/ride-start-otp/verify
+| POST /api/vendor/bookings/:bookingId/ride-start-otp/resend
+|
+*/
+
+router.use(
+  "/",
+  bookingRideOtpRoutes
+);
+
+/*
+|--------------------------------------------------------------------------
+| Booking Cancellation Operations
+|--------------------------------------------------------------------------
+*/
+
+router.use(
+  "/",
+  bookingCancellationRoutes
+);
+
+/*
+|--------------------------------------------------------------------------
+| Module Export
+|--------------------------------------------------------------------------
+*/
+
+module.exports =
+  router;
