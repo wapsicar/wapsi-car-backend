@@ -19,7 +19,6 @@ const validate = (schema) => {
       req.body = validatedData.body || {};
       req.params = validatedData.params || {};
       req.query = validatedData.query || {};
-      req.headers = req.headers;
       req.validated = validatedData;
 
       return next();
