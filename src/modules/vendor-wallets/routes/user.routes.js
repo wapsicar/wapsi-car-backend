@@ -5,19 +5,19 @@ const express = require(
 );
 
 const userAuthRoutes = require(
-  "../modules/auth/routes/userAuth.routes"
+  "../../auth/routes/userAuth.routes"
 );
 
 const userBookingRoutes = require(
-  "../modules/bookings/routes/userBooking.routes"
+  "../../bookings/routes/userBooking.routes"
 );
 
 const userBookingQueryRoutes = require(
-  "../modules/bookings/routes/userBookingQuery.routes"
+  "../../bookings/routes/userBookingQuery.routes"
 );
 
 const userCounterOfferRoutes = require(
-  "../modules/bookings/routes/userCounterOffer.routes"
+  "../../bookings/routes/userCounterOffer.routes"
 );
 
 const router =
