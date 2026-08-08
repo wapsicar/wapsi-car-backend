@@ -1,0 +1,8 @@
+"use strict";
+const router = require("express").Router(); const controller = require("../controllers/vendorWallet.controller"); const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware"); const { validate } = require("../../../middlewares/validate.middleware"); const { z } = require("zod");
+const id = z.coerce.number().int().positive(); const types = z.enum(["credit", "debit", "commission", "commission_reversal", "refund", "adjustment", "penalty"]);
+const methods = z.enum(["cash", "bank_transfer", "easypaisa", "jazzcash", "cheque", "adjustment", "system"]);
+const listSchema = z.object({ query: z.object({ page: z.coerce.number().int().positive().default(1), limit: z.coerce.number().int().positive().max(100).default(20), booking_id: id.optional(),
+  transaction_type: types.optional(), payment_method: methods.optional(), from_date: z.iso.datetime().optional(), to_date: z.iso.datetime().optional(), minimum_amount: z.coerce.number().nonnegative().optional(), maximum_amount: z.coerce.number().nonnegative().optional(), search: z.string().trim().max(120).optional() }).refine((q) => q.minimum_amount === undefined || q.maximum_amount === undefined || q.minimum_amount <= q.maximum_amount, "Minimum amount cannot exceed maximum amount") });
+router.use(authenticate, requireAccountType("vendor")); router.get("/", controller.get); router.get("/summary", controller.summary); router.get("/transactions", validate(listSchema), controller.transactions);
+router.get("/transactions/:transactionId", validate(z.object({ params: z.object({ transactionId: id }) })), controller.transaction); module.exports = router;
