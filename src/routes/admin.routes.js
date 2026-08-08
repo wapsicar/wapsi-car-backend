@@ -58,6 +58,10 @@ const adminCityRoutes = require(
   "../modules/cities/routes/adminCity.routes"
 );
 
+const adminVehicleTypeRoutes = require(
+  "../modules/vehicle-types/routes/adminVehicleType.routes"
+);
+
 const router =
   express.Router();
 
@@ -167,6 +171,11 @@ router.use(
 router.use(
   "/cities",
   adminCityRoutes
+);
+
+router.use(
+  "/vehicle-types",
+  adminVehicleTypeRoutes
 );
 
 /*
