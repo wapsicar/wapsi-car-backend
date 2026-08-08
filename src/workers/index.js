@@ -5,7 +5,8 @@ const { createMaintenanceWorker } = require("./maintenance.worker"); const { reg
 const { createPushNotificationWorker } = require("./pushNotification.worker");
 const { createBookingNotificationWorker } = require("./bookingNotification.worker");
 const { createActivityLogWorker } = require("./activityLog.worker");
-const startWorkers = async () => { const workers = [createBookingExpiryWorker(), createCounterOfferExpiryWorker(), createMaintenanceWorker(), createPushNotificationWorker(), createBookingNotificationWorker(), createActivityLogWorker()]; await registerMaintenanceSchedules(); await startQueueEvents(); logger.info({ workerCount: workers.length }, "Background workers started"); return workers; };
+const { createDailyStatisticsWorker } = require("./dailyStatistics.worker"); const { registerDailyStatisticsSchedules } = require("../queues/dailyStatistics.queue");
+const startWorkers = async () => { const workers = [createBookingExpiryWorker(), createCounterOfferExpiryWorker(), createMaintenanceWorker(), createPushNotificationWorker(), createBookingNotificationWorker(), createActivityLogWorker(), createDailyStatisticsWorker()]; await Promise.all([registerMaintenanceSchedules(), registerDailyStatisticsSchedules()]); await startQueueEvents(); logger.info({ workerCount: workers.length }, "Background workers started"); return workers; };
 const shutdown = async (signal = "shutdown") => { logger.info({ signal }, "Stopping background workers"); await closeQueues(); };
 if (require.main === module) { startWorkers().catch((error) => { logger.fatal({ error: error.message, stack: error.stack }, "Worker startup failed"); process.exitCode = 1; });
   for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => shutdown(signal).finally(() => { process.exitCode = 0; })); }
