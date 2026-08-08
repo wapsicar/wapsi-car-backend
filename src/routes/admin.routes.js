@@ -54,6 +54,10 @@ const commissionRoutes = require(
   "../modules/vendor-wallets/routes/commission.routes"
 );
 
+const adminCityRoutes = require(
+  "../modules/cities/routes/adminCity.routes"
+);
+
 const router =
   express.Router();
 
@@ -158,6 +162,11 @@ router.use(
 router.use(
   "/commissions",
   commissionRoutes
+);
+
+router.use(
+  "/cities",
+  adminCityRoutes
 );
 
 /*

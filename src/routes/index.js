@@ -20,6 +20,10 @@ const userRoutes = require(
   "./user.routes"
 );
 
+const publicRoutes = require(
+  "./public.routes"
+);
+
 const router =
   express.Router();
 
@@ -110,6 +114,11 @@ router.get(
 | Account Routes
 |--------------------------------------------------------------------------
 */
+
+router.use(
+  "/",
+  publicRoutes
+);
 
 router.use(
   "/admin",
