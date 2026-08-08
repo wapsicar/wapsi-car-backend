@@ -1,0 +1,12 @@
+"use strict";
+const repository = require("../repositories/setting.repository"); const cache = require("../../../services/cache.service"); const AppError = require("../../../utils/AppError");
+const CACHE_KEY = "public-settings";
+const serialize = (value, type) => type === "string" ? String(value) : JSON.stringify(value);
+const parse = (row) => { if (!row) return null; let value = row.setting_value; try { if (row.setting_type === "number") value = Number(value); else if (row.setting_type === "boolean") value = value === "true" || value === "1"; else if (row.setting_type === "json") value = JSON.parse(value); } catch { value = null; } return { ...row, setting_value: value, is_public: Boolean(row.is_public) }; };
+const listPublic = () => cache.remember(CACHE_KEY, 300, async () => (await repository.findPublic()).map(parse));
+const listAll = async () => (await repository.findAll()).map(parse);
+const get = async (key) => { const setting = parse(await repository.findByKey(key)); if (!setting) throw new AppError("Setting not found", 404, "SETTING_NOT_FOUND"); return setting; };
+const create = async (data) => { if (await repository.findByKey(data.key)) throw new AppError("Setting key already exists", 409, "SETTING_ALREADY_EXISTS"); const id = await repository.create({ ...data, value: serialize(data.value, data.type) }); await cache.remove(CACHE_KEY); return { ...(await get(data.key)), id }; };
+const update = async (key, data) => { await get(key); await repository.update(key, { ...data, value: serialize(data.value, data.type) }); await cache.remove(CACHE_KEY); return get(key); };
+const remove = async (key) => { await get(key); await repository.remove(key); await cache.remove(CACHE_KEY); };
+module.exports = { listPublic, listAll, get, create, update, remove };
