@@ -1,4 +1,7 @@
 const database = require("../../config/database");
+const {
+  normalizePagination
+} = require("../../utils/pagination");
 
 class BaseRepository {
   constructor(connection = null) {
@@ -180,25 +183,10 @@ class BaseRepository {
     limit = 20,
     maxLimit = 100
   } = {}) {
-    page = Math.max(
-      Number(page) || 1,
-      1
+    return normalizePagination(
+      { page, limit },
+      { maxLimit }
     );
-
-    limit = Math.min(
-      Math.max(
-        Number(limit) || 20,
-        1
-      ),
-      maxLimit
-    );
-
-    return {
-      page,
-      limit,
-      offset:
-        (page - 1) * limit
-    };
   }
 
   /*
@@ -234,6 +222,20 @@ class BaseRepository {
     allowedFields = [],
     direction = "ASC"
   ) {
+    if (
+      !Array.isArray(allowedFields) ||
+      allowedFields.length === 0 ||
+      allowedFields.some(
+        (allowedField) =>
+          typeof allowedField !== "string" ||
+          !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(allowedField)
+      )
+    ) {
+      throw new TypeError(
+        "At least one safe ORDER BY field is required"
+      );
+    }
+
     if (
       !allowedFields.includes(
         field
