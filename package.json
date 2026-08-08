@@ -13,6 +13,7 @@
     "seed": "node database/seeders/index.js",
     "schema:export": "node database/exportSchema.js",
     "schema:verify": "node database/verifySchema.js",
+    "seed:verify": "node database/verifySeeders.js",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
