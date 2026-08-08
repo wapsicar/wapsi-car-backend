@@ -13,6 +13,7 @@ const express = require(
 const adminAuthRoutes = require(
   "../modules/auth/routes/adminAuth.routes"
 );
+const { authenticate, requireAccountType } = require("../middlewares/authentication.middleware");
 
 /*
 |--------------------------------------------------------------------------
@@ -97,6 +98,7 @@ router.use(
   "/auth",
   adminAuthRoutes
 );
+router.use(authenticate, requireAccountType("admin"));
 
 /*
 |--------------------------------------------------------------------------

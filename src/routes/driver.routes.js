@@ -13,6 +13,7 @@ const express = require(
 const driverAuthRoutes = require(
   "../modules/auth/routes/driverAuth.routes"
 );
+const { authenticate, requireAccountType } = require("../middlewares/authentication.middleware");
 
 /*
 |--------------------------------------------------------------------------
@@ -50,6 +51,7 @@ router.use(
   "/auth",
   driverAuthRoutes
 );
+router.use(authenticate, requireAccountType("driver"));
 
 /*
 |--------------------------------------------------------------------------

@@ -18,6 +18,7 @@ const {
 } = require(
   "../../../middlewares/validate.middleware"
 );
+const { requireAdminPermission } = require("../../../middlewares/permission.middleware");
 
 const {
   cancelBookingSchema
@@ -55,6 +56,7 @@ router.post(
     "driver",
     "user"
   ),
+  requireAdminPermission("bookings", "edit"),
   validate(
     cancelBookingSchema
   ),

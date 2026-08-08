@@ -30,6 +30,7 @@ const {
 } = require(
   "../../../middlewares/validate.middleware"
 );
+const permissions = require("../../../middlewares/permission.middleware");
 const router =
   express.Router();
 
@@ -67,6 +68,8 @@ router.use(
 router.get(
   "/statistics",
 
+  permissions.requireViewPermission("wallets"),
+
   validate(
     walletValidation
       .walletStatisticsQuerySchema,
@@ -95,6 +98,8 @@ router.get(
 router.get(
   "/",
 
+  permissions.requireViewPermission("wallets"),
+
   validate(
     walletValidation
       .listWalletsQuerySchema,
@@ -122,6 +127,8 @@ router.get(
 router.post(
   "/",
 
+  permissions.requireCreatePermission("wallets"),
+
   validate(
     walletValidation
       .createWalletSchema,
@@ -143,6 +150,8 @@ router.post(
 
 router.post(
   "/vendor/:vendorId",
+
+  permissions.requireCreatePermission("wallets"),
 
   validate(
     walletValidation
@@ -166,6 +175,8 @@ router.post(
 router.get(
   "/vendor/:vendorId/summary",
 
+  permissions.requireViewPermission("wallets"),
+
   validate(
     walletValidation
       .vendorIdParamsSchema,
@@ -187,6 +198,8 @@ router.get(
 
 router.post(
   "/vendor/:vendorId/credit",
+
+  permissions.requireEditPermission("wallets"),
 
   validate(
     walletValidation
@@ -215,6 +228,8 @@ router.post(
 
 router.post(
   "/vendor/:vendorId/debit",
+
+  permissions.requireEditPermission("wallets"),
 
   validate(
     walletValidation
@@ -249,6 +264,8 @@ router.post(
 router.patch(
   "/vendor/:vendorId/status",
 
+  permissions.requireEditPermission("wallets"),
+
   validate(
     walletValidation
       .vendorIdParamsSchema,
@@ -277,6 +294,8 @@ router.patch(
 router.patch(
   "/vendor/:vendorId/activate",
 
+  permissions.requireEditPermission("wallets"),
+
   validate(
     walletValidation
       .vendorIdParamsSchema,
@@ -299,6 +318,8 @@ router.patch(
 router.patch(
   "/vendor/:vendorId/block",
 
+  permissions.requireEditPermission("wallets"),
+
   validate(
     walletValidation
       .vendorIdParamsSchema,
@@ -320,6 +341,8 @@ router.patch(
 
 router.patch(
   "/vendor/:vendorId/deactivate",
+
+  permissions.requireEditPermission("wallets"),
 
   validate(
     walletValidation
@@ -344,6 +367,8 @@ router.patch(
 
 router.get(
   "/vendor/:vendorId",
+
+  permissions.requireViewPermission("wallets"),
 
   validate(
     walletValidation

@@ -243,6 +243,11 @@ const requireModulePermission = (
   return requireAnyPermission(permissionKey);
 };
 
+const requireAdminPermission = (moduleName, actionName) => {
+  const adminPermission = requireModulePermission(moduleName, actionName);
+  return (req, res, next) => req.auth?.accountType === "admin" ? adminPermission(req, res, next) : next();
+};
+
 /*
 |--------------------------------------------------------------------------
 | Require CRUD Permission
@@ -383,6 +388,7 @@ module.exports = {
   requireAnyPermission,
   requireAllPermissions,
   requireModulePermission,
+  requireAdminPermission,
   requireViewPermission,
   requireCreatePermission,
   requireEditPermission,

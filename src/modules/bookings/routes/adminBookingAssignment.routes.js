@@ -16,6 +16,7 @@ const {
 } = require(
   "../../../middlewares/validate.middleware"
 );
+const { requireEditPermission, requireViewPermission } = require("../../../middlewares/permission.middleware");
 
 const {
   assignBookingSchema,
@@ -39,6 +40,7 @@ router.post(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   validate(
     assignBookingSchema
   ),
@@ -57,6 +59,7 @@ router.patch(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   controller.reassignDriver
 );
 
@@ -72,6 +75,7 @@ router.patch(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   controller.changeVehicle
 );
 
@@ -87,6 +91,7 @@ router.patch(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   controller.cancelAssignment
 );
 
@@ -102,6 +107,7 @@ router.patch(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   controller.completeAssignment
 );
 
@@ -117,6 +123,7 @@ router.get(
   requireAccountType(
     "admin"
   ),
+  requireViewPermission("bookings"),
   validate(
     getAssignmentByBookingIdSchema
   ),
@@ -135,6 +142,7 @@ router.get(
   requireAccountType(
     "admin"
   ),
+  requireViewPermission("bookings"),
   validate(
     getAssignmentByIdSchema
   ),

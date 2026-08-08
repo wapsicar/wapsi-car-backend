@@ -27,6 +27,7 @@ const {
 } = require(
   "../../../middlewares/validate.middleware"
 );
+const permissions = require("../../../middlewares/permission.middleware");
 
 /*
 |--------------------------------------------------------------------------
@@ -37,6 +38,7 @@ const {
 router.use(
   authenticate
 );
+router.use(requireAccountType("admin"));
 
 /*
 |--------------------------------------------------------------------------
@@ -51,6 +53,8 @@ router.use(
 
 router.post(
   "/calculate",
+
+  permissions.requireViewPermission("commissions"),
 
   requireAccountType(
     "admin",
@@ -84,6 +88,8 @@ router.post(
 router.get(
   "/applicable-rule",
 
+  permissions.requireViewPermission("commissions"),
+
   requireAccountType(
     "admin",
     "vendor"
@@ -112,6 +118,8 @@ router.get(
 
 router.post(
   "/booking-preview",
+
+  permissions.requireViewPermission("commissions"),
 
   requireAccountType(
     "admin",
@@ -148,6 +156,8 @@ router.post(
 
 router.post(
   "/bookings/:bookingId/deduct",
+
+  permissions.requireEditPermission("commissions"),
 
   requireAccountType(
     "driver",

@@ -17,8 +17,11 @@ const {
 } = require(
   "../../../middlewares/validate.middleware"
 );
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware");
+const { requireViewPermission } = require("../../../middlewares/permission.middleware");
 
 const router = express.Router();
+router.use(authenticate, requireAccountType("admin"), requireViewPermission("bookings"));
 
 /*
 |--------------------------------------------------------------------------

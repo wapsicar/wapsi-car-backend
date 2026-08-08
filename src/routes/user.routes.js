@@ -6,6 +6,7 @@ const userAuthRoutes =
   require(
     "../modules/auth/routes/userAuth.routes"
   );
+const { authenticate, requireAccountType } = require("../middlewares/authentication.middleware");
 
 const userCounterOfferRoutes =
   require(
@@ -37,6 +38,7 @@ router.use(
   "/auth",
   userAuthRoutes
 );
+router.use(authenticate, requireAccountType("user"));
 
 router.use("/", userProfileRoutes);
 router.use("/notifications", userNotificationRoutes);

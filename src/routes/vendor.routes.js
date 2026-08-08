@@ -13,6 +13,7 @@ const express = require(
 const vendorAuthRoutes = require(
   "../modules/auth/routes/vendorAuth.routes"
 );
+const { authenticate, requireAccountType } = require("../middlewares/authentication.middleware");
 
 /*
 |--------------------------------------------------------------------------
@@ -66,6 +67,7 @@ router.use(
   "/auth",
   vendorAuthRoutes
 );
+router.use(authenticate, requireAccountType("vendor"));
 
 router.use("/", vendorProfileRoutes);
 router.use("/vehicles", vendorVehicleRoutes);
