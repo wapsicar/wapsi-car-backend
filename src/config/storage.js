@@ -8,6 +8,18 @@ const maxFileSizeBytes = Math.max(
   1,
   Math.floor(environment.upload.maxFileSizeMb * 1024 * 1024)
 );
+const supportedDrivers = new Set(["local", "s3"]);
+
+if (!supportedDrivers.has(environment.upload.driver)) {
+  throw new Error("UPLOAD_DRIVER must be either local or s3");
+}
+
+if (
+  environment.upload.driver === "s3" &&
+  (!environment.storage.region || !environment.storage.bucket)
+) {
+  throw new Error("AWS_REGION and AWS_BUCKET are required for S3 storage");
+}
 
 module.exports = Object.freeze({
   driver: environment.upload.driver,
