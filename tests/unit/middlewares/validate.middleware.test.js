@@ -47,6 +47,34 @@ describe("validation middleware", () => {
     expect(next).toHaveBeenCalledWith(expect.any(z.ZodError));
   });
 
+  test("normalizes an Express 5 getter-backed query", async () => {
+    const querySchema = z.object({
+      query: z.object({ page: z.coerce.number().int().positive() })
+    });
+    const request = { body: {}, params: {}, headers: {} };
+    Object.defineProperty(request, "query", {
+      configurable: true,
+      get: () => ({ page: "2" })
+    });
+    const next = jest.fn();
+
+    await validate(querySchema)(request, {}, next);
+
+    expect(next).toHaveBeenCalledWith();
+    expect(request.query).toEqual({ page: 2 });
+    expect(Object.getOwnPropertyDescriptor(request, "query").writable).toBe(true);
+  });
+
+  test("does not erase request sections omitted by the schema", async () => {
+    const bodyOnlySchema = z.object({ body: z.object({ enabled: z.boolean() }) });
+    const params = { existing: "value" };
+    const { req } = await invoke(validate(bodyOnlySchema), {
+      body: { enabled: true }, params
+    });
+
+    expect(req.params).toBe(params);
+  });
+
   test("optional validation skips an empty body", async () => {
     const { req, next } = await invoke(optionalValidate(schema));
 
