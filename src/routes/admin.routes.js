@@ -62,6 +62,10 @@ const adminVehicleTypeRoutes = require(
   "../modules/vehicle-types/routes/adminVehicleType.routes"
 );
 
+const adminServiceRoutes = require(
+  "../modules/service-catalog/routes/adminService.routes"
+);
+
 const router =
   express.Router();
 
@@ -176,6 +180,11 @@ router.use(
 router.use(
   "/vehicle-types",
   adminVehicleTypeRoutes
+);
+
+router.use(
+  "/services",
+  adminServiceRoutes
 );
 
 /*
