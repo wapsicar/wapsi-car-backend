@@ -15,6 +15,11 @@ describe("user management routes", () => {
     const response = await request(app).get(path);
     expect(response.status).toBe(401);
   });
+  test.each(["hourly-rental", "airport", "city-to-city"])("mounts and protects the %s booking creator", async (bookingType) => {
+    const response = await request(app).post(`/api/v1/user/bookings/${bookingType}`).send({});
+    expect(response.status).toBe(401);
+    expect(response.body.error_code).toBe("TOKEN_REQUIRED");
+  });
   test("returns an authenticated user's own profile", async () => {
     users.findById.mockResolvedValue({ id: 4, full_name: "Rider" });
     addresses.findAll.mockResolvedValue([]);

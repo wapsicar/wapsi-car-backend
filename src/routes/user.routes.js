@@ -17,6 +17,8 @@ const userBookingQueryRoutes =
     "../modules/bookings/routes/userBookingQuery.routes"
   );
 
+const userBookingRoutes = require("../modules/bookings/routes/userBooking.routes");
+
 const userProfileRoutes = require("../modules/users/routes/userProfile.routes");
 
 const router =
@@ -40,6 +42,11 @@ router.use("/", userProfileRoutes);
 | User Booking Queries
 |--------------------------------------------------------------------------
 */
+
+router.use(
+  "/bookings",
+  userBookingRoutes
+);
 
 router.use(
   "/bookings",
