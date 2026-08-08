@@ -1,0 +1,5 @@
+jest.mock("../../src/modules/settings/repositories/setting.repository", () => ({ findPublic: jest.fn(), findAll: jest.fn(), findByKey: jest.fn(), create: jest.fn(), update: jest.fn(), remove: jest.fn() }));
+jest.mock("../../src/services/cache.service", () => ({ remember: jest.fn((key, ttl, loader) => loader()), remove: jest.fn() }));
+const request = require("supertest"); const repository = require("../../src/modules/settings/repositories/setting.repository"); const app = require("../../src/app");
+describe("setting routes", () => { beforeEach(() => jest.clearAllMocks()); test("returns only repository-designated public settings", async () => { repository.findPublic.mockResolvedValue([{ setting_key: "app.name", setting_value: "Wapsi Car", setting_type: "string", is_public: 1 }]); const response = await request(app).get("/api/v1/settings"); expect(response.status).toBe(200); expect(response.body.data.settings[0].setting_key).toBe("app.name"); });
+  test("protects admin settings", async () => { const response = await request(app).get("/api/v1/admin/settings"); expect(response.status).toBe(401); }); });

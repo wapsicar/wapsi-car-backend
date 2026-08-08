@@ -1,0 +1,10 @@
+"use strict";
+const router = require("express").Router(); const controller = require("../controllers/adminDriver.controller"); const documents = require("../controllers/driverDocument.controller");
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware"); const permissions = require("../../../middlewares/permission.middleware"); const { validate } = require("../../../middlewares/validate.middleware");
+const schema = require("../validations/driver.validation"); const documentSchema = require("../validations/driverDocument.validation");
+router.use(authenticate, requireAccountType("admin")); router.get("/", permissions.requireViewPermission("drivers"), validate(schema.listSchema), controller.list);
+router.get("/:driverId", permissions.requireViewPermission("drivers"), validate(schema.paramsSchema), controller.get);
+router.patch("/:driverId/status", permissions.requireApprovePermission("drivers"), validate(schema.statusSchema), controller.status);
+router.get("/:driverId/documents", permissions.requireViewPermission("drivers"), validate(schema.paramsSchema), documents.listAdmin);
+router.patch("/:driverId/documents/:documentId/verification", permissions.requireApprovePermission("drivers"), validate(documentSchema.verifySchema), documents.verify);
+router.delete("/:driverId", permissions.requireDeletePermission("drivers"), validate(schema.paramsSchema), controller.remove); module.exports = router;

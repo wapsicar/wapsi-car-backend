@@ -4,9 +4,8 @@ const {
   QueueEvents
 } = require("bullmq");
 
-const redisConnection = require(
-  "../config/redis"
-);
+const environment = require("../config/environment");
+const logger = require("../config/logger");
 
 /*
 |--------------------------------------------------------------------------
@@ -32,6 +31,143 @@ const workers = new Map();
 const queueEventsRegistry =
   new Map();
 
+const getBullMqConnectionOptions = () => ({
+  host: environment.redis.host,
+  port: environment.redis.port,
+  password:
+    environment.redis.password ||
+    undefined,
+  db: environment.redis.db,
+  lazyConnect: true,
+  enableReadyCheck: true,
+  maxRetriesPerRequest: null,
+  connectTimeout: Number(
+    process.env.REDIS_CONNECT_TIMEOUT ||
+      10000
+  ),
+  keepAlive: Number(
+    process.env.REDIS_KEEP_ALIVE ||
+      10000
+  ),
+  retryStrategy(attempt) {
+    return Math.min(
+      attempt * 200,
+      5000
+    );
+  }
+});
+
+const attachErrorLogging = (
+  resource,
+  resourceType,
+  queueName
+) => {
+  resource.on("error", (error) => {
+    logger.error(
+      {
+        queue: queueName,
+        resourceType,
+        error: error.message,
+        stack: error.stack
+      },
+      "BullMQ resource error"
+    );
+  });
+
+  return resource;
+};
+
+const createDeferredResource = (
+  factory,
+  { captureListeners = false } = {}
+) => {
+  let instance = null;
+  const listeners = [];
+
+  const initialize = () => {
+    if (!instance) {
+      instance = factory();
+
+      for (const [method, event, listener] of listeners) {
+        instance[method](event, listener);
+      }
+    }
+
+    return instance;
+  };
+
+  const target = {};
+  let proxy;
+
+  proxy = new Proxy(target, {
+    get(_target, property) {
+      if (property === "then") {
+        return undefined;
+      }
+
+      if (property === "running") {
+        return instance?.running || false;
+      }
+
+      if (property === "close") {
+        return async () => {
+          if (instance) {
+            await instance.close();
+          }
+        };
+      }
+
+      if (
+        captureListeners &&
+        ["on", "once"].includes(property)
+      ) {
+        return (event, listener) => {
+          if (instance) {
+            instance[property](event, listener);
+          } else {
+            listeners.push([property, event, listener]);
+          }
+
+          return proxy;
+        };
+      }
+
+      if (captureListeners && property === "off") {
+        return (event, listener) => {
+          if (instance) {
+            instance.off(event, listener);
+          } else {
+            const index = listeners.findIndex(
+              ([, savedEvent, savedListener]) =>
+                savedEvent === event &&
+                savedListener === listener
+            );
+
+            if (index >= 0) {
+              listeners.splice(index, 1);
+            }
+          }
+
+          return proxy;
+        };
+      }
+
+      return (...args) => {
+        const resource = initialize();
+        const member = resource[property];
+
+        if (typeof member !== "function") {
+          return member;
+        }
+
+        return member.apply(resource, args);
+      };
+    }
+  });
+
+  return proxy;
+};
+
 /*
 |--------------------------------------------------------------------------
 | Create Queue
@@ -46,11 +182,11 @@ const createQueue = (
     return queues.get(queueName);
   }
 
-  const queue = new Queue(
-    queueName,
-    {
+  const queue = createDeferredResource(() =>
+    attachErrorLogging(
+      new Queue(queueName, {
       connection:
-        redisConnection,
+        getBullMqConnectionOptions(),
 
       prefix:
         QUEUE_PREFIX,
@@ -77,7 +213,10 @@ const createQueue = (
       },
 
       ...options
-    }
+      }),
+      "queue",
+      queueName
+    )
   );
 
   queues.set(
@@ -103,12 +242,10 @@ const createWorker = (
     return workers.get(queueName);
   }
 
-  const worker = new Worker(
-    queueName,
-    processor,
-    {
+  const worker = attachErrorLogging(
+    new Worker(queueName, processor, {
       connection:
-        redisConnection,
+        getBullMqConnectionOptions(),
 
       prefix:
         QUEUE_PREFIX,
@@ -122,7 +259,9 @@ const createWorker = (
         ),
 
       ...options
-    }
+    }),
+    "worker",
+    queueName
   );
 
   workers.set(
@@ -153,19 +292,25 @@ const createQueueEvents = (
     );
   }
 
-  const queueEvents =
-    new QueueEvents(
-      queueName,
-      {
-        connection:
-          redisConnection,
+  const queueEvents = createDeferredResource(
+    () =>
+      attachErrorLogging(
+        new QueueEvents(queueName, {
+          connection:
+            getBullMqConnectionOptions(),
 
-        prefix:
-          QUEUE_PREFIX,
+          prefix:
+            QUEUE_PREFIX,
 
-        ...options
-      }
-    );
+          ...options,
+
+          autorun: false
+        }),
+        "queue-events",
+        queueName
+      ),
+    { captureListeners: true }
+  );
 
   queueEventsRegistry.set(
     queueName,
@@ -173,6 +318,36 @@ const createQueueEvents = (
   );
 
   return queueEvents;
+};
+
+const startQueueEvents = async () => {
+  const resources = [
+    ...queueEventsRegistry.values()
+  ];
+
+  await Promise.all(
+    resources.map((resource) =>
+      resource.waitUntilReady()
+    )
+  );
+
+  for (const resource of resources) {
+    if (resource.running) {
+      continue;
+    }
+
+    resource.run().catch((error) => {
+      logger.error(
+        {
+          error: error.message,
+          stack: error.stack
+        },
+        "BullMQ queue event loop stopped"
+      );
+    });
+  }
+
+  return resources.length;
 };
 
 /*
@@ -207,8 +382,10 @@ const closeQueues = async () => {
 */
 
 module.exports = {
+  getBullMqConnectionOptions,
   createQueue,
   createWorker,
   createQueueEvents,
+  startQueueEvents,
   closeQueues
 };

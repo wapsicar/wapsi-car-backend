@@ -56,6 +56,16 @@ const {
   "../../../sockets/booking.socket"
 );
 
+const {
+  SERVICE_TYPES,
+  SERVICE_TYPE_VALUES,
+  AIRPORT_TRIP_TYPE_VALUES,
+  PACKAGE_TYPE_VALUES,
+  BOOKING_NUMBER_PREFIXES
+} = require(
+  "../../../constants/serviceType.constants"
+);
+
 /*
 |--------------------------------------------------------------------------
 | Constants
@@ -63,23 +73,13 @@ const {
 */
 
 const SUPPORTED_SERVICE_TYPES =
-  Object.freeze([
-    "hourly_rental",
-    "airport_pick_drop",
-    "city_to_city"
-  ]);
+  SERVICE_TYPE_VALUES;
 
 const AIRPORT_TRIP_TYPES =
-  Object.freeze([
-    "airport_pickup",
-    "airport_drop"
-  ]);
+  AIRPORT_TRIP_TYPE_VALUES;
 
 const PACKAGE_TYPES =
-  Object.freeze([
-    "with_fuel",
-    "without_fuel"
-  ]);
+  PACKAGE_TYPE_VALUES;
 
 const DEFAULT_BOOKING_EXPIRY_SECONDS =
   Number(
@@ -437,14 +437,8 @@ const calculateBookingExpiry =
 const getServicePrefix = (
   serviceType
 ) => {
-  const prefixes = {
-    hourly_rental: "HR",
-    airport_pick_drop: "AP",
-    city_to_city: "CT"
-  };
-
   return (
-    prefixes[serviceType] ||
+    BOOKING_NUMBER_PREFIXES[serviceType] ||
     "BK"
   );
 };
@@ -921,17 +915,17 @@ const normalizeBookingData = (
   };
 
   switch (serviceType) {
-    case "hourly_rental":
+    case SERVICE_TYPES.HOURLY_RENTAL:
       return normalizeHourlyRentalData(
         normalizedInput
       );
 
-    case "airport_pick_drop":
+    case SERVICE_TYPES.AIRPORT_PICK_DROP:
       return normalizeAirportData(
         normalizedInput
       );
 
-    case "city_to_city":
+    case SERVICE_TYPES.CITY_TO_CITY:
       return normalizeCityToCityData(
         normalizedInput
       );
@@ -1707,7 +1701,7 @@ const createHourlyRentalBooking =
       userId,
       serviceId,
       serviceType:
-        "hourly_rental",
+        SERVICE_TYPES.HOURLY_RENTAL,
       vehicleTypeId,
       fromCityId,
 
@@ -1766,7 +1760,7 @@ const createAirportBooking =
       userId,
       serviceId,
       serviceType:
-        "airport_pick_drop",
+        SERVICE_TYPES.AIRPORT_PICK_DROP,
       vehicleTypeId,
 
       fromCityId,
@@ -1823,7 +1817,7 @@ const createCityToCityBooking =
       userId,
       serviceId,
       serviceType:
-        "city_to_city",
+        SERVICE_TYPES.CITY_TO_CITY,
       vehicleTypeId,
 
       fromCityId,

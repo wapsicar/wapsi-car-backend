@@ -1,1 +1,19 @@
-node_modules
+node_modules/
+
+# Runtime configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime output
+logs/*
+!logs/.gitkeep
+uploads/*
+!uploads/.gitkeep
+coverage/
+*.log
+
+# Local tooling and operating-system files
+.eslintcache
+.DS_Store
+Thumbs.db

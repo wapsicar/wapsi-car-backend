@@ -1,0 +1,12 @@
+"use strict";
+const database = require("../../../config/database");
+const publicKeys = ["booking_expiry_minutes", "counter_offer_expiry_minutes", "minimum_rental_hours", "maximum_rental_hours", "vendor_assignment_timeout_minutes"];
+const publicKeyList = publicKeys.map((key) => `'${key}'`).join(", ");
+const columns = `id, setting_key, setting_value, setting_type, description, setting_key IN (${publicKeyList}) AS is_public, NULL AS created_at, updated_at`;
+const findPublic = async () => { const [rows] = await database.getPool().execute(`SELECT ${columns} FROM system_settings WHERE setting_key IN (${publicKeyList}) ORDER BY setting_key ASC`); return rows; };
+const findAll = async () => { const [rows] = await database.getPool().execute(`SELECT ${columns} FROM system_settings ORDER BY setting_key ASC`); return rows; };
+const findByKey = async (key) => { const [rows] = await database.getPool().execute(`SELECT ${columns} FROM system_settings WHERE setting_key = ? LIMIT 1`, [key]); return rows[0] || null; };
+const create = async ({ key, value, type, description }) => { const [result] = await database.getPool().execute("INSERT INTO system_settings (setting_key, setting_value, setting_type, description, updated_at) VALUES (?, ?, ?, ?, NOW())", [key, value, type, description || null]); return result.insertId; };
+const update = async (key, { value, type, description }) => { const [result] = await database.getPool().execute("UPDATE system_settings SET setting_value = ?, setting_type = ?, description = ?, updated_at = NOW() WHERE setting_key = ?", [value, type, description || null, key]); return result.affectedRows > 0; };
+const remove = async (key) => { const [result] = await database.getPool().execute("DELETE FROM system_settings WHERE setting_key = ?", [key]); return result.affectedRows > 0; };
+module.exports = { findPublic, findAll, findByKey, create, update, remove };

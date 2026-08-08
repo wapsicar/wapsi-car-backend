@@ -13,6 +13,7 @@ const express = require(
 const adminAuthRoutes = require(
   "../modules/auth/routes/adminAuth.routes"
 );
+const { authenticate, requireAccountType } = require("../middlewares/authentication.middleware");
 
 /*
 |--------------------------------------------------------------------------
@@ -54,6 +55,36 @@ const commissionRoutes = require(
   "../modules/vendor-wallets/routes/commission.routes"
 );
 
+const adminCityRoutes = require(
+  "../modules/cities/routes/adminCity.routes"
+);
+
+const adminVehicleTypeRoutes = require(
+  "../modules/vehicle-types/routes/adminVehicleType.routes"
+);
+
+const adminServiceRoutes = require(
+  "../modules/service-catalog/routes/adminService.routes"
+);
+
+const adminAirportRoutes = require(
+  "../modules/airports/routes/adminAirport.routes"
+);
+
+const roleRoutes = require("../modules/roles/routes/role.routes");
+const permissionRoutes = require("../modules/permissions/routes/permission.routes");
+const adminManagementRoutes = require("../modules/admins/routes/admin.routes");
+const adminUserRoutes = require("../modules/users/routes/adminUser.routes");
+const adminVendorRoutes = require("../modules/vendors/routes/adminVendor.routes");
+const adminVehicleRoutes = require("../modules/vehicles/routes/adminVehicle.routes");
+const adminDriverRoutes = require("../modules/drivers/routes/adminDriver.routes");
+const adminSettingRoutes = require("../modules/settings/routes/adminSetting.routes");
+const activityLogRoutes = require("../modules/activity-logs/routes/activityLog.routes");
+const commissionRuleRoutes = require("../modules/commissions/routes/commissionRule.routes");
+const adminComplaintRoutes = require("../modules/complaints/routes/adminComplaint.routes");
+const adminDashboardRoutes = require("../modules/dashboards/routes/adminDashboard.routes");
+const adminReportRoutes = require("../modules/reports/routes/adminReport.routes");
+
 const router =
   express.Router();
 
@@ -67,6 +98,7 @@ router.use(
   "/auth",
   adminAuthRoutes
 );
+router.use(authenticate, requireAccountType("admin"));
 
 /*
 |--------------------------------------------------------------------------
@@ -159,6 +191,40 @@ router.use(
   "/commissions",
   commissionRoutes
 );
+
+router.use(
+  "/cities",
+  adminCityRoutes
+);
+
+router.use(
+  "/vehicle-types",
+  adminVehicleTypeRoutes
+);
+
+router.use(
+  "/services",
+  adminServiceRoutes
+);
+
+router.use(
+  "/airports",
+  adminAirportRoutes
+);
+
+router.use("/roles", roleRoutes);
+router.use("/permissions", permissionRoutes);
+router.use("/admins", adminManagementRoutes);
+router.use("/users", adminUserRoutes);
+router.use("/vendors", adminVendorRoutes);
+router.use("/vehicles", adminVehicleRoutes);
+router.use("/drivers", adminDriverRoutes);
+router.use("/settings", adminSettingRoutes);
+router.use("/activity-logs", activityLogRoutes);
+router.use("/commission-rules", commissionRuleRoutes);
+router.use("/complaints", adminComplaintRoutes);
+router.use("/dashboard", adminDashboardRoutes);
+router.use("/reports", adminReportRoutes);
 
 /*
 |--------------------------------------------------------------------------

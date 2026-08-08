@@ -1,0 +1,8 @@
+jest.mock("../../../src/jobs/expireBookings.job", () => ({ run: jest.fn() })); jest.mock("../../../src/jobs/expireCounterOffers.job", () => ({ run: jest.fn() }));
+jest.mock("../../../src/queues/bookingNotification.queue", () => ({ queueBookingExpiredNotification: jest.fn(), BOOKING_NOTIFICATION_QUEUE_NAME: "booking-notification" }));
+const bookingJob = require("../../../src/jobs/expireBookings.job"); const offerJob = require("../../../src/jobs/expireCounterOffers.job"); const notifications = require("../../../src/queues/bookingNotification.queue");
+const { processBookingExpiry } = require("../../../src/workers/bookingExpiry.worker"); const { processCounterOfferExpiry } = require("../../../src/workers/counterOfferExpiry.worker");
+describe("expiry workers", () => { beforeEach(() => jest.clearAllMocks()); test("notifies users only when booking expiry committed", async () => { bookingJob.run.mockResolvedValue({ expired: true, booking: { id: 5, user_id: 2, booking_number: "WC-5" } });
+  await processBookingExpiry({ name: "expire-booking", data: { booking_id: 5 } }); expect(notifications.queueBookingExpiredNotification).toHaveBeenCalledWith({ bookingId: 5, userId: 2, bookingNumber: "WC-5", vendorIds: [] }); });
+  test("delegates counter-offer expiry using normalized queue data", async () => { offerJob.run.mockResolvedValue({ expired: false }); await processCounterOfferExpiry({ name: "expire-counter-offer", data: { counter_offer_id: 9 } }); expect(offerJob.run).toHaveBeenCalledWith({ counterOfferId: 9 }); });
+  test("rejects unknown job names", async () => { await expect(processBookingExpiry({ name: "unknown", data: {} })).rejects.toThrow("Unsupported"); }); });

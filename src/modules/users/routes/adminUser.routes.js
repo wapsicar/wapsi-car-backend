@@ -1,0 +1,13 @@
+"use strict";
+const router = require("express").Router();
+const controller = require("../controllers/adminUser.controller");
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware");
+const permissions = require("../../../middlewares/permission.middleware");
+const { validate } = require("../../../middlewares/validate.middleware");
+const schema = require("../validations/user.validation");
+router.use(authenticate, requireAccountType("admin"));
+router.get("/", permissions.requireViewPermission("users"), validate(schema.userListSchema), controller.list);
+router.get("/:userId", permissions.requireViewPermission("users"), validate(schema.userParamsSchema), controller.get);
+router.patch("/:userId/status", permissions.requireEditPermission("users"), validate(schema.updateUserStatusSchema), controller.updateStatus);
+router.delete("/:userId", permissions.requireDeletePermission("users"), validate(schema.userParamsSchema), controller.remove);
+module.exports = router;

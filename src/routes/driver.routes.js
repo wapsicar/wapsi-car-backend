@@ -13,6 +13,7 @@ const express = require(
 const driverAuthRoutes = require(
   "../modules/auth/routes/driverAuth.routes"
 );
+const { authenticate, requireAccountType } = require("../middlewares/authentication.middleware");
 
 /*
 |--------------------------------------------------------------------------
@@ -35,6 +36,7 @@ const bookingRideOtpRoutes = require(
 const bookingCancellationRoutes = require(
   "../modules/bookings/routes/bookingCancellation.routes"
 );
+const ratingRoutes = require("../modules/ratings/routes/rating.routes");
 
 const router =
   express.Router();
@@ -49,6 +51,7 @@ router.use(
   "/auth",
   driverAuthRoutes
 );
+router.use(authenticate, requireAccountType("driver"));
 
 /*
 |--------------------------------------------------------------------------
@@ -100,6 +103,8 @@ router.use(
   "/",
   bookingCancellationRoutes
 );
+
+router.use("/ratings", ratingRoutes);
 
 /*
 |--------------------------------------------------------------------------

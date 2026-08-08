@@ -18,6 +18,7 @@ const {
 } = require(
   "../../../middlewares/validate.middleware"
 );
+const { requireAdminPermission } = require("../../../middlewares/permission.middleware");
 
 const {
   sendRideStartOtpSchema,
@@ -44,6 +45,7 @@ router.post(
     "vendor",
     "driver"
   ),
+  requireAdminPermission("bookings", "edit"),
   validate(
     sendRideStartOtpSchema
   ),
@@ -64,6 +66,7 @@ router.post(
     "vendor",
     "driver"
   ),
+  requireAdminPermission("bookings", "edit"),
   validate(
     verifyRideStartOtpSchema
   ),
@@ -84,6 +87,7 @@ router.post(
     "vendor",
     "driver"
   ),
+  requireAdminPermission("bookings", "edit"),
   validate(
     resendRideStartOtpSchema
   ),

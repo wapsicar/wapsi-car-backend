@@ -16,6 +16,7 @@ const {
 } = require(
   "../../../middlewares/validate.middleware"
 );
+const { requireEditPermission, requireViewPermission } = require("../../../middlewares/permission.middleware");
 
 const {
   assignBookingSchema,
@@ -26,45 +27,6 @@ const {
 );
 
 const router = express.Router();
-
-console.log(
-  "ADMIN BOOKING ASSIGNMENT ROUTE HANDLERS",
-  {
-    authenticate:
-      typeof authenticate,
-
-    requireAccountType:
-      typeof requireAccountType,
-
-    adminMiddleware:
-      typeof requireAccountType(
-        "admin"
-      ),
-
-    assignBooking:
-      typeof controller.assignBooking,
-
-    reassignDriver:
-      typeof controller.reassignDriver,
-
-    changeVehicle:
-      typeof controller.changeVehicle,
-
-    cancelAssignment:
-      typeof controller.cancelAssignment,
-
-    completeAssignment:
-      typeof controller.completeAssignment,
-
-    getAssignmentByBookingId:
-      typeof controller
-        .getAssignmentByBookingId,
-
-    getAssignmentById:
-      typeof controller
-        .getAssignmentById
-  }
-);
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +40,7 @@ router.post(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   validate(
     assignBookingSchema
   ),
@@ -96,6 +59,7 @@ router.patch(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   controller.reassignDriver
 );
 
@@ -111,6 +75,7 @@ router.patch(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   controller.changeVehicle
 );
 
@@ -126,6 +91,7 @@ router.patch(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   controller.cancelAssignment
 );
 
@@ -141,6 +107,7 @@ router.patch(
   requireAccountType(
     "admin"
   ),
+  requireEditPermission("bookings"),
   controller.completeAssignment
 );
 
@@ -156,6 +123,7 @@ router.get(
   requireAccountType(
     "admin"
   ),
+  requireViewPermission("bookings"),
   validate(
     getAssignmentByBookingIdSchema
   ),
@@ -174,6 +142,7 @@ router.get(
   requireAccountType(
     "admin"
   ),
+  requireViewPermission("bookings"),
   validate(
     getAssignmentByIdSchema
   ),

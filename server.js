@@ -8,6 +8,14 @@ const {
   testConnection,
   closePool
 } = require("./src/config/database");
+const {
+  connectRedis,
+  closeRedis
+} = require("./src/config/redis");
+const {
+  startQueueEvents,
+  closeQueues
+} = require("./src/queues/connection");
 
 const initializeSocket = require("./src/sockets");
 
@@ -56,6 +64,9 @@ const startServer = async () => {
     */
 
     await testConnection();
+
+    await connectRedis();
+    await startQueueEvents();
 
     /*
     |--------------------------------------------------------------------------
@@ -155,6 +166,19 @@ const startServer = async () => {
     }
 
     try {
+      await closeQueues();
+      await closeRedis();
+    } catch (queueError) {
+      logger.error(
+        {
+          error: queueError.message,
+          stack: queueError.stack
+        },
+        "Queue or Redis cleanup failed after startup error"
+      );
+    }
+
+    try {
       await closePool();
     } catch (databaseError) {
       logger.error(
@@ -250,10 +274,12 @@ const gracefulShutdown = async (
 
     /*
     |--------------------------------------------------------------------------
-    | Close Database Pool
+    | Close Queue, Redis and Database Resources
     |--------------------------------------------------------------------------
     */
 
+    await closeQueues();
+    await closeRedis();
     await closePool();
 
     clearTimeout(
@@ -264,7 +290,7 @@ const gracefulShutdown = async (
       {
         signal
       },
-      "HTTP server, Socket.IO and database pool closed successfully"
+      "HTTP, Socket.IO, queue, Redis and database resources closed successfully"
     );
 
     process.exit(0);

@@ -63,6 +63,7 @@ const environment = {
     nodeEnv: getOptionalEnv("NODE_ENV", "development"),
     port: getNumberEnv("PORT", 5000),
     apiPrefix: getOptionalEnv("API_PREFIX", "/api/v1"),
+    trustProxyHops: getNumberEnv("TRUST_PROXY_HOPS", getOptionalEnv("NODE_ENV", "development") === "production" ? 1 : 0),
     isDevelopment:
       getOptionalEnv("NODE_ENV", "development") === "development",
     isProduction:
@@ -161,6 +162,7 @@ const environment = {
 
   sms: {
     provider: getOptionalEnv("SMS_PROVIDER", ""),
+    apiUrl: getOptionalEnv("SMS_API_URL", ""),
     apiKey: getOptionalEnv("SMS_API_KEY", ""),
     senderId: getOptionalEnv("SMS_SENDER_ID", ""),
   },
@@ -209,5 +211,27 @@ const environment = {
     ),
   },
 };
+
+if (!environment.app.apiPrefix.startsWith("/")) {
+  throw new Error("API_PREFIX must start with /");
+}
+if (!Number.isInteger(environment.app.trustProxyHops) || environment.app.trustProxyHops < 0) {
+  throw new Error("TRUST_PROXY_HOPS must be a non-negative integer");
+}
+
+if (environment.app.isProduction) {
+  if (environment.jwt.accessSecret.length < 32 || environment.jwt.refreshSecret.length < 32) {
+    throw new Error("JWT secrets must contain at least 32 characters in production");
+  }
+  if (environment.jwt.accessSecret === environment.jwt.refreshSecret) {
+    throw new Error("JWT_SECRET and REFRESH_TOKEN_SECRET must be different in production");
+  }
+  if (environment.cors.origins.includes("*") || environment.socket.corsOrigin.split(",").map((origin) => origin.trim()).includes("*")) {
+    throw new Error("Wildcard HTTP or Socket.IO CORS origins are not allowed in production");
+  }
+  if (!environment.sms.apiUrl || !environment.sms.apiKey || !environment.sms.senderId) {
+    throw new Error("SMS_API_URL, SMS_API_KEY, and SMS_SENDER_ID are required in production");
+  }
+}
 
 module.exports = environment;

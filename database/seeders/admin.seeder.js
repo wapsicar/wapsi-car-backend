@@ -2,11 +2,12 @@ const database = require("../../src/config/database");
 const {
   hashPassword
 } = require("../../src/services/password.service");
+const { getDemoPassword } = require("./demoCredential");
 
 const seedAdmin = async () => {
   const email = "admin@wapsicar.com";
   const mobile = "03001234567";
-  const password = "Admin@12345";
+  const password = getDemoPassword("SEED_ADMIN_PASSWORD", "Admin@12345");
 
   const [roles] = await database
     .getPool()
@@ -72,7 +73,6 @@ const seedAdmin = async () => {
   console.log("Super admin created successfully");
   console.log(`Email: ${email}`);
   console.log(`Mobile: ${mobile}`);
-  console.log(`Password: ${password}`);
 };
 
 module.exports = seedAdmin;

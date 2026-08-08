@@ -1,0 +1,17 @@
+"use strict";
+const router = require("express").Router();
+const controller = require("../controllers/role.controller");
+const permissionController = require("../controllers/rolePermission.controller");
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware");
+const permissions = require("../../../middlewares/permission.middleware");
+const { validate } = require("../../../middlewares/validate.middleware");
+const schema = require("../validations/role.validation");
+router.use(authenticate, requireAccountType("admin"));
+router.get("/", permissions.requireViewPermission("roles"), validate(schema.roleListSchema), controller.list);
+router.get("/:roleId", permissions.requireViewPermission("roles"), validate(schema.roleParamsSchema), controller.get);
+router.post("/", permissions.requireCreatePermission("roles"), validate(schema.createRoleSchema), controller.create);
+router.patch("/:roleId", permissions.requireEditPermission("roles"), validate(schema.updateRoleSchema), controller.update);
+router.delete("/:roleId", permissions.requireDeletePermission("roles"), validate(schema.roleParamsSchema), controller.remove);
+router.get("/:roleId/permissions", permissions.requireViewPermission("roles"), validate(schema.roleParamsSchema), permissionController.get);
+router.put("/:roleId/permissions", permissions.requireEditPermission("roles"), validate(schema.replaceRolePermissionsSchema), permissionController.replace);
+module.exports = router;

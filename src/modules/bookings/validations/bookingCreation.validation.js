@@ -17,22 +17,31 @@ const toNumber = (value) => {
 };
 
 const positiveInteger = (
-  label
-) =>
-  z.preprocess(
+  label,
+  { min = 1, max = Number.MAX_SAFE_INTEGER } = {}
+) => {
+  const numberSchema = z
+    .number({
+      message:
+        `${label} must be a number`
+    })
+    .int(
+      `${label} must be an integer`
+    )
+    .min(
+      min,
+      `${label} must be at least ${min}`
+    )
+    .max(
+      max,
+      `${label} must not exceed ${max}`
+    );
+
+  return z.preprocess(
     toNumber,
-    z
-      .number({
-        message:
-          `${label} must be a number`
-      })
-      .int(
-        `${label} must be an integer`
-      )
-      .positive(
-        `${label} must be greater than zero`
-      )
+    numberSchema
   );
+};
 
 const nonNegativeInteger = (
   label
@@ -173,10 +182,9 @@ const hourlyRentalBody = z
         .optional(),
     rentalHours:
       positiveInteger(
-        "Rental hours"
-      )
-        .min(5)
-        .max(10),
+        "Rental hours",
+        { min: 5, max: 10 }
+      ),
     packageType:
       z.enum([
         "with_fuel",

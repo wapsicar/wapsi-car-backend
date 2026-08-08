@@ -13,6 +13,7 @@ const { globalRateLimiter } = require("./config/rateLimit");
 const requestIdMiddleware = require("./middlewares/requestId.middleware");
 const notFoundMiddleware = require("./middlewares/notFound.middleware");
 const errorMiddleware = require("./middlewares/error.middleware");
+const activityLogMiddleware = require("./middlewares/activityLog.middleware");
 
 const apiRoutes = require("./routes");
 
@@ -33,7 +34,7 @@ app.disable("x-powered-by");
 | Nginx/load balancer ke peeche real IP aur HTTPS detection ke liye.
 */
 
-app.set("trust proxy", 1);
+app.set("trust proxy", environment.app.trustProxyHops);
 
 /*
 |--------------------------------------------------------------------------
@@ -203,6 +204,7 @@ app.use(compression());
 */
 
 app.use(globalRateLimiter);
+app.use(activityLogMiddleware);
 
 /*
 |--------------------------------------------------------------------------

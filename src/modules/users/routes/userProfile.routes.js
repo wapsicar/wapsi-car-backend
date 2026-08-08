@@ -1,0 +1,17 @@
+"use strict";
+const router = require("express").Router();
+const profile = require("../controllers/userProfile.controller");
+const addresses = require("../controllers/userAddress.controller");
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware");
+const { validate } = require("../../../middlewares/validate.middleware");
+const userSchema = require("../validations/user.validation");
+const addressSchema = require("../validations/userAddress.validation");
+router.use(authenticate, requireAccountType("user"));
+router.get("/profile", profile.get);
+router.patch("/profile", validate(userSchema.updateUserProfileSchema), profile.update);
+router.get("/addresses", addresses.list);
+router.get("/addresses/:addressId", validate(addressSchema.addressParamsSchema), addresses.get);
+router.post("/addresses", validate(addressSchema.createAddressSchema), addresses.create);
+router.patch("/addresses/:addressId", validate(addressSchema.updateAddressSchema), addresses.update);
+router.delete("/addresses/:addressId", validate(addressSchema.addressParamsSchema), addresses.remove);
+module.exports = router;

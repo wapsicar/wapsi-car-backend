@@ -1,5 +1,26 @@
 const { ZodError } = require("zod");
 
+const applyValidatedData = (req, validatedData) => {
+  for (const key of ["body", "params", "query", "headers", "files", "file"]) {
+    if (validatedData[key] === undefined) {
+      continue;
+    }
+
+    if (key === "query") {
+      Object.defineProperty(req, key, {
+        value: validatedData[key],
+        configurable: true,
+        enumerable: true,
+        writable: true
+      });
+    } else {
+      req[key] = validatedData[key];
+    }
+  }
+
+  req.validated = validatedData;
+};
+
 const validate = (schema) => {
   if (!schema) {
     throw new Error("Validation schema is required.");
@@ -16,11 +37,7 @@ const validate = (schema) => {
         file: req.file
       });
 
-      req.body = validatedData.body || {};
-      req.params = validatedData.params || {};
-      req.query = validatedData.query || {};
-      req.headers = req.headers;
-      req.validated = validatedData;
+      applyValidatedData(req, validatedData);
 
       return next();
 
@@ -72,10 +89,7 @@ const optionalValidate = (schema) => {
           file: req.file
         });
 
-      req.body = validatedData.body || {};
-      req.params = validatedData.params || {};
-      req.query = validatedData.query || {};
-      req.validated = validatedData;
+      applyValidatedData(req, validatedData);
 
       return next();
 
@@ -110,7 +124,7 @@ const validateParams = (schema) => {
           params: req.params
         });
 
-      req.params = validated.params || {};
+      applyValidatedData(req, validated);
 
       next();
 
@@ -141,7 +155,7 @@ const validateQuery = (schema) => {
           query: req.query
         });
 
-      req.query = validated.query || {};
+      applyValidatedData(req, validated);
 
       next();
 
@@ -172,7 +186,7 @@ const validateBody = (schema) => {
           body: req.body
         });
 
-      req.body = validated.body || {};
+      applyValidatedData(req, validated);
 
       next();
 
@@ -196,6 +210,8 @@ module.exports = {
 
   validateQuery,
 
-  validateBody
+  validateBody,
+
+  applyValidatedData
 
 };

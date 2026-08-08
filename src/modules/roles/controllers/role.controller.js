@@ -1,0 +1,11 @@
+"use strict";
+const service = require("../services/role.service");
+const ApiResponse = require("../../../utils/apiResponse");
+const asyncHandler = require("../../../utils/asyncHandler");
+const mapBody = (body) => ({ roleName: body.role_name, description: body.description, status: body.status });
+const list = asyncHandler(async (req, res) => { const result = await service.listRoles(req.query); return ApiResponse.paginated(res, result.roles, result.pagination, "Roles fetched successfully"); });
+const get = asyncHandler(async (req, res) => ApiResponse.success(res, { role: await service.getRole(req.params.roleId) }, "Role fetched successfully"));
+const create = asyncHandler(async (req, res) => ApiResponse.created(res, { role: await service.createRole(mapBody(req.body)) }, "Role created successfully"));
+const update = asyncHandler(async (req, res) => ApiResponse.success(res, { role: await service.updateRole(req.params.roleId, mapBody(req.body)) }, "Role updated successfully"));
+const remove = asyncHandler(async (req, res) => { await service.deleteRole(req.params.roleId); return ApiResponse.noContent(res); });
+module.exports = { list, get, create, update, remove };

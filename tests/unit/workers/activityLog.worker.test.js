@@ -1,0 +1,5 @@
+const mockExecute = jest.fn().mockResolvedValue([{ insertId: 7 }]);
+jest.mock("../../../src/config/database", () => ({ getPool: () => ({ execute: mockExecute }) }));
+const database = require("../../../src/config/database"); const { processActivityLog } = require("../../../src/workers/activityLog.worker");
+test("activity worker persists sanitized request metadata", async () => { const result = await processActivityLog({ name: "persist-activity-log", data: { actorType: "admin", actorId: 1, action: "PATCH /x", method: "PATCH", endpoint: "/x", statusCode: 200, ipAddress: "127.0.0.1", userAgent: "test", requestId: "r1", metadata: { duration_ms: 3 } } }); expect(result).toEqual({ id: 7 }); expect(database.getPool().execute).toHaveBeenCalledWith(expect.stringContaining("INSERT INTO activity_logs"), expect.arrayContaining(["admin", 1, "PATCH /x"])); });
+test("activity worker rejects unknown jobs", async () => { await expect(processActivityLog({ name: "bad", data: {} })).rejects.toThrow("Unsupported activity log job"); });

@@ -3,6 +3,8 @@
 const express = require(
   "express"
 );
+const database = require("../config/database");
+const { getRedisClient } = require("../config/redis");
 
 const adminRoutes = require(
   "./admin.routes"
@@ -20,8 +22,8 @@ const userRoutes = require(
   "./user.routes"
 );
 
-const bookingRideOtpRoutes = require(
-  "../modules/bookings/routes/bookingRideOtp.routes"
+const publicRoutes = require(
+  "./public.routes"
 );
 
 const router =
@@ -116,6 +118,22 @@ router.get(
 */
 
 router.use(
+  "/",
+  publicRoutes
+);
+
+router.get("/ready", async (req, res) => {
+  try {
+    await database.getPool().query("SELECT 1");
+    const redis = getRedisClient();
+    if (redis.status !== "ready" || await redis.ping() !== "PONG") throw new Error("Redis is not ready");
+    return res.status(200).json({ success: true, message: "Backend dependencies are ready", data: { status: "ready", timestamp: new Date().toISOString() }, meta: null });
+  } catch {
+    return res.status(503).json({ success: false, message: "Backend dependencies are not ready", error_code: "SERVICE_NOT_READY", errors: null });
+  }
+});
+
+router.use(
   "/admin",
   adminRoutes
 );
@@ -133,37 +151,6 @@ router.use(
 router.use(
   "/user",
   userRoutes
-);
-
-/*
-|--------------------------------------------------------------------------
-| Ride Start OTP Routes
-|--------------------------------------------------------------------------
-|
-| bookingRideOtp.routes.js already contains:
-| /bookings/:bookingId/ride-start-otp/*
-|
-| Mounting it under each authenticated account prefix exposes:
-|
-| /api/admin/bookings/:bookingId/ride-start-otp/*
-| /api/vendor/bookings/:bookingId/ride-start-otp/*
-| /api/driver/bookings/:bookingId/ride-start-otp/*
-|
-*/
-
-router.use(
-  "/admin",
-  bookingRideOtpRoutes
-);
-
-router.use(
-  "/vendor",
-  bookingRideOtpRoutes
-);
-
-router.use(
-  "/driver",
-  bookingRideOtpRoutes
 );
 
 /*

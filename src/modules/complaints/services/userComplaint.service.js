@@ -1,0 +1,5 @@
+"use strict";
+const repository = require("../repositories/complaint.repository"); const AppError = require("../../../utils/AppError"); const { buildPaginationMeta } = require("../../../utils/pagination");
+const get = async (userId, id) => { const complaint = await repository.findById(id, userId); if (!complaint) throw new AppError("Complaint not found", 404, "COMPLAINT_NOT_FOUND"); return complaint; };
+const create = async (userId, data) => { const booking = await repository.findBookingForUser(data.booking_id, userId); if (!booking) throw new AppError("Booking not found", 404, "BOOKING_NOT_FOUND"); const id = await repository.create({ userId, bookingId: booking.id, vendorId: booking.vendor_id, driverId: booking.driver_id, category: data.category, subject: data.subject, description: data.description }); return get(userId, id); };
+const list = async (userId, filters) => { const result = await repository.list({ ...filters, userId, offset: (filters.page - 1) * filters.limit }); return { complaints: result.rows, pagination: buildPaginationMeta({ ...filters, total: result.total }) }; }; module.exports = { get, create, list };

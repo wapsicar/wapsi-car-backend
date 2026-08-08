@@ -10,17 +10,11 @@ const {
 |--------------------------------------------------------------------------
 */
 
-const NOTIFICATION_EVENTS = Object.freeze({
-  SUBSCRIBE: "notification:subscribe",
-  UNSUBSCRIBE: "notification:unsubscribe",
-
-  NEW: "notification:new",
-  READ: "notification:read",
-  READ_ALL: "notification:read-all",
-  DELETE: "notification:delete",
-  COUNT: "notification:count",
-  SYNC: "notification:sync"
-});
+const {
+  NOTIFICATION_SOCKET_EVENTS: NOTIFICATION_EVENTS
+} = require(
+  "../constants/socketEvents.constants"
+);
 
 /*
 |--------------------------------------------------------------------------

@@ -1,0 +1,1 @@
+const booking=require("../../../src/templates/emails/bookingConfirmation.template");test("email templates escape user-controlled HTML",()=>{const result=booking({name:"<script>x</script>",bookingNumber:"B1",pickupAddress:"<b>Home</b>",fare:10});expect(result.html).toContain("&lt;script&gt;x&lt;/script&gt;");expect(result.html).not.toContain("<script>");});

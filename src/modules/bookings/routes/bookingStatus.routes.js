@@ -20,6 +20,7 @@ const {
 } = require(
   "../../../middlewares/validate.middleware"
 );
+const { requireAdminPermission } = require("../../../middlewares/permission.middleware");
 
 const {
   markDriverOnTheWaySchema,
@@ -47,6 +48,7 @@ router.patch(
     "vendor",
     "driver"
   ),
+  requireAdminPermission("bookings", "edit"),
   validate(
     markDriverOnTheWaySchema
   ),
@@ -67,6 +69,7 @@ router.patch(
     "vendor",
     "driver"
   ),
+  requireAdminPermission("bookings", "edit"),
   validate(
     markDriverArrivedSchema
   ),
@@ -103,6 +106,7 @@ router.patch(
     "vendor",
     "driver"
   ),
+  requireAdminPermission("bookings", "edit"),
   validate(
     markRideCompletedSchema
   ),
@@ -123,6 +127,7 @@ router.get(
     "vendor",
     "driver"
   ),
+  requireAdminPermission("bookings", "view"),
   validate(
     getBookingStatusTimelineSchema
   ),

@@ -1,0 +1,10 @@
+"use strict";
+const repository = require("../repositories/notification.repository"); const { buildPaginationMeta } = require("../../../utils/pagination"); const AppError = require("../../../utils/AppError");
+const parse = (row) => { if (!row) return null; let data = row.data; if (typeof data === "string") { try { data = JSON.parse(data); } catch { data = null; } } return { ...row, data, is_read: Boolean(row.is_read) }; };
+const create = async (payload) => parse(await repository.findById(await repository.create(payload)));
+const list = async (recipientType, recipientId, filters) => { const query = { recipientType, recipientId, unreadOnly: filters.unread_only, limit: filters.limit, offset: (filters.page - 1) * filters.limit };
+  const [rows, total] = await Promise.all([repository.list(query), repository.count(query)]); return { notifications: rows.map(parse), pagination: buildPaginationMeta({ total, page: filters.page, limit: filters.limit }) }; };
+const markRead = async (recipientType, recipientId, id) => { if (!(await repository.markRead(id, recipientType, recipientId))) throw new AppError("Notification not found", 404, "NOTIFICATION_NOT_FOUND"); return parse(await repository.findById(id)); };
+const markAllRead = (recipientType, recipientId) => repository.markAllRead(recipientType, recipientId);
+const remove = async (recipientType, recipientId, id) => { if (!(await repository.remove(id, recipientType, recipientId))) throw new AppError("Notification not found", 404, "NOTIFICATION_NOT_FOUND"); };
+module.exports = { create, list, markRead, markAllRead, remove };

@@ -3,12 +3,13 @@ const database = require("../../src/config/database");
 const {
   hashPassword
 } = require("../../src/services/password.service");
+const { getDemoPassword } = require("./demoCredential");
 
 const seedVendor = async () => {
   const email = "vendor@wapsicar.com";
   const mobile = "03001112222";
   const cnic = "42101-1234567-1";
-  const password = "Vendor@12345";
+  const password = getDemoPassword("SEED_VENDOR_PASSWORD", "Vendor@12345");
 
   return database.transaction(async (connection) => {
     /*
@@ -231,7 +232,6 @@ const seedVendor = async () => {
     console.log("Vendor seed completed");
     console.log(`Email: ${email}`);
     console.log(`Mobile: ${mobile}`);
-    console.log(`Password: ${password}`);
     console.log("Wallet balance: Rs. 50,000");
     console.log("--------------------------------------");
 

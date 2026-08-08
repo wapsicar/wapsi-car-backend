@@ -1,5 +1,13 @@
+const { randomInt } = require("crypto");
+
 const bookingRepository = require(
   "../repositories/booking.repository"
+);
+
+const {
+  BOOKING_NUMBER_PREFIXES
+} = require(
+  "../../../constants/serviceType.constants"
 );
 
 /*
@@ -7,14 +15,6 @@ const bookingRepository = require(
 | Booking Number Prefixes
 |--------------------------------------------------------------------------
 */
-
-const PREFIXES = {
-  hourly_rental: "HR",
-  airport_pickup: "AP",
-  airport_drop: "AD",
-  airport_pick_drop: "AP",
-  city_to_city: "CT"
-};
 
 /*
 |--------------------------------------------------------------------------
@@ -26,9 +26,7 @@ const randomDigits = (length = 5) => {
   const min = Math.pow(10, length - 1);
   const max = Math.pow(10, length) - 1;
 
-  return Math.floor(
-    min + Math.random() * (max - min)
-  );
+  return randomInt(min, max + 1);
 };
 
 /*
@@ -65,7 +63,7 @@ const buildBookingNumber = (
   serviceType
 ) => {
   const prefix =
-    PREFIXES[serviceType] || "BK";
+    BOOKING_NUMBER_PREFIXES[serviceType] || "BK";
 
   return `${prefix}-${getDatePart()}-${randomDigits(
     5

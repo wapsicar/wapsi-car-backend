@@ -13,6 +13,7 @@ const express = require(
 const vendorAuthRoutes = require(
   "../modules/auth/routes/vendorAuth.routes"
 );
+const { authenticate, requireAccountType } = require("../middlewares/authentication.middleware");
 
 /*
 |--------------------------------------------------------------------------
@@ -44,6 +45,15 @@ const bookingCancellationRoutes = require(
   "../modules/bookings/routes/bookingCancellation.routes"
 );
 
+const vendorProfileRoutes = require("../modules/vendors/routes/vendorProfile.routes");
+const vendorVehicleRoutes = require("../modules/vehicles/routes/vendorVehicle.routes");
+const vendorDriverRoutes = require("../modules/drivers/routes/vendorDriver.routes");
+const vendorWalletRoutes = require("../modules/vendor-wallets/routes/vendorWallet.routes");
+const vendorNotificationRoutes = require("../modules/notifications/routes/vendorNotification.routes");
+const ratingRoutes = require("../modules/ratings/routes/rating.routes");
+const vendorDashboardRoutes = require("../modules/dashboards/routes/vendorDashboard.routes");
+const vendorReportRoutes = require("../modules/reports/routes/vendorReport.routes");
+
 const router =
   express.Router();
 
@@ -57,6 +67,16 @@ router.use(
   "/auth",
   vendorAuthRoutes
 );
+router.use(authenticate, requireAccountType("vendor"));
+
+router.use("/", vendorProfileRoutes);
+router.use("/vehicles", vendorVehicleRoutes);
+router.use("/drivers", vendorDriverRoutes);
+router.use("/wallet", vendorWalletRoutes);
+router.use("/notifications", vendorNotificationRoutes);
+router.use("/ratings", ratingRoutes);
+router.use("/dashboard", vendorDashboardRoutes);
+router.use("/reports", vendorReportRoutes);
 
 /*
 |--------------------------------------------------------------------------

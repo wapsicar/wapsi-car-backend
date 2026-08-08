@@ -1,0 +1,3 @@
+"use strict";
+const router = require("express").Router(); const controller = require("../controllers/activityLog.controller"); const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware"); const { requireViewPermission } = require("../../../middlewares/permission.middleware"); const { validate } = require("../../../middlewares/validate.middleware"); const schema = require("../validations/activityLog.validation");
+router.use(authenticate, requireAccountType("admin"), requireViewPermission("activity_logs")); router.get("/", validate(schema.listSchema), controller.list); router.get("/:activityLogId", validate(schema.paramsSchema), controller.get); module.exports = router;
