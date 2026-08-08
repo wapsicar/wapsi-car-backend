@@ -13,6 +13,7 @@ const { globalRateLimiter } = require("./config/rateLimit");
 const requestIdMiddleware = require("./middlewares/requestId.middleware");
 const notFoundMiddleware = require("./middlewares/notFound.middleware");
 const errorMiddleware = require("./middlewares/error.middleware");
+const activityLogMiddleware = require("./middlewares/activityLog.middleware");
 
 const apiRoutes = require("./routes");
 
@@ -203,6 +204,7 @@ app.use(compression());
 */
 
 app.use(globalRateLimiter);
+app.use(activityLogMiddleware);
 
 /*
 |--------------------------------------------------------------------------
