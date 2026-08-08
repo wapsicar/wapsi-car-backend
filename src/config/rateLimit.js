@@ -1,11 +1,20 @@
 const { rateLimit } = require("express-rate-limit");
+const { RedisStore } = require("rate-limit-redis");
 const environment = require("./environment");
+const { getRedisClient } = require("./redis");
+
+const createStore = (prefix) => environment.app.isTest ? undefined : new RedisStore({
+  prefix: `rate-limit:${prefix}:`,
+  sendCommand: (command, ...args) => getRedisClient().call(command, ...args)
+});
 
 const globalRateLimiter = rateLimit({
   windowMs: environment.rateLimit.windowMs,
   limit: environment.rateLimit.maxRequests,
   standardHeaders: "draft-8",
   legacyHeaders: false,
+  store: createStore("global"),
+  skip: (req) => req.path === `${environment.app.apiPrefix}/health` || req.path === `${environment.app.apiPrefix}/ready`,
 
   message: {
     success: false,
@@ -20,6 +29,7 @@ const authRateLimiter = rateLimit({
   limit: 20,
   standardHeaders: "draft-8",
   legacyHeaders: false,
+  store: createStore("auth"),
 
   message: {
     success: false,

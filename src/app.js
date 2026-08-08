@@ -34,7 +34,7 @@ app.disable("x-powered-by");
 | Nginx/load balancer ke peeche real IP aur HTTPS detection ke liye.
 */
 
-app.set("trust proxy", 1);
+app.set("trust proxy", environment.app.trustProxyHops);
 
 /*
 |--------------------------------------------------------------------------

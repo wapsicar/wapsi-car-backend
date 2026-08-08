@@ -28,6 +28,8 @@ Demo accounts are never created by default. For local testing only, set `SEED_DE
 - `npm run schema:verify` — import the baseline into a disposable database and verify all 36 tables
 - `npm run seed:verify` — run foundational seeders twice in a disposable database to prove idempotency
 - `npm run schema:export` — regenerate the baseline from the configured authoritative database
+- `npm run routes:audit` — verify every active route module is reachable from an API root
+- `npm run smoke` — boot the real stack against configured MySQL/Redis, probe it, and verify graceful shutdown
 
 ## Production deployment
 

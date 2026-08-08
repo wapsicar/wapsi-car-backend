@@ -63,6 +63,7 @@ const environment = {
     nodeEnv: getOptionalEnv("NODE_ENV", "development"),
     port: getNumberEnv("PORT", 5000),
     apiPrefix: getOptionalEnv("API_PREFIX", "/api/v1"),
+    trustProxyHops: getNumberEnv("TRUST_PROXY_HOPS", getOptionalEnv("NODE_ENV", "development") === "production" ? 1 : 0),
     isDevelopment:
       getOptionalEnv("NODE_ENV", "development") === "development",
     isProduction:
@@ -213,6 +214,9 @@ const environment = {
 
 if (!environment.app.apiPrefix.startsWith("/")) {
   throw new Error("API_PREFIX must start with /");
+}
+if (!Number.isInteger(environment.app.trustProxyHops) || environment.app.trustProxyHops < 0) {
+  throw new Error("TRUST_PROXY_HOPS must be a non-negative integer");
 }
 
 if (environment.app.isProduction) {
