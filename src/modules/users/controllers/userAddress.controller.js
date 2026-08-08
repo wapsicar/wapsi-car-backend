@@ -1,0 +1,11 @@
+"use strict";
+const service = require("../services/userAddress.service");
+const ApiResponse = require("../../../utils/apiResponse");
+const asyncHandler = require("../../../utils/asyncHandler");
+const mapBody = (body) => ({ addressLabel: body.address_label, address: body.address, cityId: body.city_id, latitude: body.latitude, longitude: body.longitude, isDefault: body.is_default });
+const list = asyncHandler(async (req, res) => ApiResponse.success(res, { addresses: await service.listAddresses(req.auth.id) }, "Addresses fetched successfully"));
+const get = asyncHandler(async (req, res) => ApiResponse.success(res, { address: await service.getAddress(req.auth.id, req.params.addressId) }, "Address fetched successfully"));
+const create = asyncHandler(async (req, res) => ApiResponse.created(res, { address: await service.createAddress(req.auth.id, mapBody(req.body)) }, "Address created successfully"));
+const update = asyncHandler(async (req, res) => ApiResponse.success(res, { address: await service.updateAddress(req.auth.id, req.params.addressId, mapBody(req.body)) }, "Address updated successfully"));
+const remove = asyncHandler(async (req, res) => { await service.deleteAddress(req.auth.id, req.params.addressId); return ApiResponse.noContent(res); });
+module.exports = { list, get, create, update, remove };
