@@ -1,0 +1,4 @@
+jest.mock("../../../src/modules/activity-logs/repositories/activityLog.repository", () => ({ findAll: jest.fn(), findById: jest.fn() }));
+const repository = require("../../../src/modules/activity-logs/repositories/activityLog.repository"); const service = require("../../../src/modules/activity-logs/services/activityLog.service");
+test("lists activity logs with parsed metadata", async () => { repository.findAll.mockResolvedValue({ rows: [{ id: 1, metadata: "{\"duration_ms\":2}" }], total: 1, page: 1, limit: 20 }); const result = await service.list({}); expect(result.activityLogs[0].metadata).toEqual({ duration_ms: 2 }); expect(result.pagination.total).toBe(1); });
+test("missing activity log returns a typed 404", async () => { repository.findById.mockResolvedValue(null); await expect(service.get(9)).rejects.toMatchObject({ statusCode: 404, errorCode: "ACTIVITY_LOG_NOT_FOUND" }); });
