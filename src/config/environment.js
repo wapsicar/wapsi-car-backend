@@ -161,6 +161,7 @@ const environment = {
 
   sms: {
     provider: getOptionalEnv("SMS_PROVIDER", ""),
+    apiUrl: getOptionalEnv("SMS_API_URL", ""),
     apiKey: getOptionalEnv("SMS_API_KEY", ""),
     senderId: getOptionalEnv("SMS_SENDER_ID", ""),
   },

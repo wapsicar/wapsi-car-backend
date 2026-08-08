@@ -1,0 +1,1 @@
+"use strict";module.exports=()=>({title:"Wallet statement",columns:["created_at","transaction_type","booking_number","amount","balance_before","balance_after","payment_method","reference_number","description"]});
