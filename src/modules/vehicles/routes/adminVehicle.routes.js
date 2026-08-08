@@ -1,0 +1,17 @@
+"use strict";
+const router = require("express").Router();
+const controller = require("../controllers/adminVehicle.controller");
+const documents = require("../controllers/vehicleDocument.controller");
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware");
+const permissions = require("../../../middlewares/permission.middleware");
+const { validate } = require("../../../middlewares/validate.middleware");
+const schema = require("../validations/vehicle.validation");
+const documentSchema = require("../validations/vehicleDocument.validation");
+router.use(authenticate, requireAccountType("admin"));
+router.get("/", permissions.requireViewPermission("vehicles"), validate(schema.listSchema), controller.list);
+router.get("/:vehicleId", permissions.requireViewPermission("vehicles"), validate(schema.paramsSchema), controller.get);
+router.patch("/:vehicleId/status", permissions.requireApprovePermission("vehicles"), validate(schema.statusSchema), controller.updateStatus);
+router.get("/:vehicleId/documents", permissions.requireViewPermission("vehicles"), validate(schema.paramsSchema), documents.listAdmin);
+router.patch("/:vehicleId/documents/:documentId/verification", permissions.requireApprovePermission("vehicles"), validate(documentSchema.verifyDocumentSchema), documents.verify);
+router.delete("/:vehicleId", permissions.requireDeletePermission("vehicles"), validate(schema.paramsSchema), controller.remove);
+module.exports = router;

@@ -1,0 +1,12 @@
+"use strict";
+const service = require("../services/vehicleDocument.service");
+const ApiResponse = require("../../../utils/apiResponse");
+const asyncHandler = require("../../../utils/asyncHandler");
+const mapBody = (body) => ({ documentType: body.document_type, documentNumber: body.document_number, fileUrl: body.file_url, expiryDate: body.expiry_date });
+const listVendor = asyncHandler(async (req, res) => ApiResponse.success(res, { documents: await service.listDocuments(req.params.vehicleId, req.auth.id) }, "Vehicle documents fetched successfully"));
+const listAdmin = asyncHandler(async (req, res) => ApiResponse.success(res, { documents: await service.listDocuments(req.params.vehicleId) }, "Vehicle documents fetched successfully"));
+const create = asyncHandler(async (req, res) => ApiResponse.created(res, { document: await service.createDocument(req.params.vehicleId, req.auth.id, mapBody(req.body)) }, "Vehicle document created successfully"));
+const update = asyncHandler(async (req, res) => ApiResponse.success(res, { document: await service.updateDocument(req.params.vehicleId, req.params.documentId, req.auth.id, mapBody(req.body)) }, "Vehicle document updated successfully"));
+const verify = asyncHandler(async (req, res) => ApiResponse.success(res, { document: await service.verifyDocument(req.params.vehicleId, req.params.documentId, req.body.verification_status, req.auth.id) }, "Vehicle document verification updated successfully"));
+const remove = asyncHandler(async (req, res) => { await service.deleteDocument(req.params.vehicleId, req.params.documentId, req.auth.id); return ApiResponse.noContent(res); });
+module.exports = { listVendor, listAdmin, create, update, verify, remove };

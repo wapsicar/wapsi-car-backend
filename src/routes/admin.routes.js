@@ -75,6 +75,7 @@ const permissionRoutes = require("../modules/permissions/routes/permission.route
 const adminManagementRoutes = require("../modules/admins/routes/admin.routes");
 const adminUserRoutes = require("../modules/users/routes/adminUser.routes");
 const adminVendorRoutes = require("../modules/vendors/routes/adminVendor.routes");
+const adminVehicleRoutes = require("../modules/vehicles/routes/adminVehicle.routes");
 
 const router =
   express.Router();
@@ -207,6 +208,7 @@ router.use("/permissions", permissionRoutes);
 router.use("/admins", adminManagementRoutes);
 router.use("/users", adminUserRoutes);
 router.use("/vendors", adminVendorRoutes);
+router.use("/vehicles", adminVehicleRoutes);
 
 /*
 |--------------------------------------------------------------------------

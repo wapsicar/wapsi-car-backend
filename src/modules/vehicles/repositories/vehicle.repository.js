@@ -215,7 +215,7 @@ const getDetailsById = async (
           v.email
             AS vendor_email,
 
-          a.full_name
+          a.name
             AS approved_by_admin_name
 
         FROM vehicles vh
