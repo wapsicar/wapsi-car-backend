@@ -117,6 +117,14 @@ const uploadFile = async (file, { directory = "files" } = {}) => {
   };
 };
 
+const saveGeneratedFile = async (file, { directory = "generated" } = {}) => {
+  const allowed = new Set(["application/pdf", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]);
+  if (!file || !Buffer.isBuffer(file.buffer) || !allowed.has(file.mimetype) || file.buffer.length === 0) throw new AppError("Invalid generated file", 500, "INVALID_GENERATED_FILE");
+  const key = buildObjectKey({ directory, originalName: sanitizeFileName(file.originalname), mimeType: file.mimetype });
+  if (storageConfig.driver === "local") await saveLocal(key, file.buffer); else await saveS3(key, { ...file, size: file.buffer.length });
+  return { driver: storageConfig.driver, key, size: file.buffer.length, mimeType: file.mimetype, originalName: sanitizeFileName(file.originalname) };
+};
+
 const deleteFile = async (key) => {
   const normalizedKey = normalizeStorageKey(key);
 
@@ -177,6 +185,7 @@ const closeStorage = () => {
 module.exports = {
   getS3Client,
   uploadFile,
+  saveGeneratedFile,
   deleteFile,
   readFile,
   createSignedDownloadUrl,

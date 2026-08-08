@@ -1,0 +1,1 @@
+"use strict";const transactions=require("../../vendor-wallets/repositories/walletTransaction.repository");module.exports={getRows:filters=>transactions.list({vendorId:filters.vendor_id||null,fromDate:filters.date_from||null,toDate:filters.date_to||null,transactionType:filters.transaction_type||null,limit:100000,offset:0})};
