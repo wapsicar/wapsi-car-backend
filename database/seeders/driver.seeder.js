@@ -3,6 +3,7 @@ const database = require("../../src/config/database");
 const {
   hashPassword
 } = require("../../src/services/password.service");
+const { getDemoPassword } = require("./demoCredential");
 
 /*
 |--------------------------------------------------------------------------
@@ -15,7 +16,7 @@ const seedDriver = async () => {
   const mobile = "03005556666";
   const cnic = "42101-7654321-9";
   const licenceNumber = "DL-KHI-2026-001";
-  const password = "Driver@12345";
+  const password = getDemoPassword("SEED_DRIVER_PASSWORD", "Driver@12345");
 
   return database.transaction(async (connection) => {
     /*
@@ -202,7 +203,6 @@ const seedDriver = async () => {
     console.log("Driver seed completed");
     console.log(`Email: ${email}`);
     console.log(`Mobile: ${mobile}`);
-    console.log(`Password: ${password}`);
     console.log(`Vendor ID: ${vendorId}`);
     console.log("--------------------------------------");
 

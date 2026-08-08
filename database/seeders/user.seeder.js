@@ -3,6 +3,7 @@ const database = require("../../src/config/database");
 const {
   hashPassword
 } = require("../../src/services/password.service");
+const { getDemoPassword } = require("./demoCredential");
 
 /*
 |--------------------------------------------------------------------------
@@ -14,7 +15,7 @@ const seedUser = async () => {
   const fullName = "Wapsi Car Test User";
   const mobile = "03009876543";
   const email = "user@wapsicar.com";
-  const password = "User@12345";
+  const password = getDemoPassword("SEED_USER_PASSWORD", "User@12345");
 
   const [existingUsers] = await database
     .getPool()
@@ -75,7 +76,6 @@ const seedUser = async () => {
   console.log(`Name: ${fullName}`);
   console.log(`Email: ${email}`);
   console.log(`Mobile: ${mobile}`);
-  console.log(`Password: ${password}`);
 };
 
 module.exports = seedUser;
