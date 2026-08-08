@@ -48,6 +48,7 @@ const vendorProfileRoutes = require("../modules/vendors/routes/vendorProfile.rou
 const vendorVehicleRoutes = require("../modules/vehicles/routes/vendorVehicle.routes");
 const vendorDriverRoutes = require("../modules/drivers/routes/vendorDriver.routes");
 const vendorWalletRoutes = require("../modules/vendor-wallets/routes/vendorWallet.routes");
+const vendorNotificationRoutes = require("../modules/notifications/routes/vendorNotification.routes");
 
 const router =
   express.Router();
@@ -67,6 +68,7 @@ router.use("/", vendorProfileRoutes);
 router.use("/vehicles", vendorVehicleRoutes);
 router.use("/drivers", vendorDriverRoutes);
 router.use("/wallet", vendorWalletRoutes);
+router.use("/notifications", vendorNotificationRoutes);
 
 /*
 |--------------------------------------------------------------------------

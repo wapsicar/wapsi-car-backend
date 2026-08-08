@@ -20,6 +20,7 @@ const userBookingQueryRoutes =
 const userBookingRoutes = require("../modules/bookings/routes/userBooking.routes");
 
 const userProfileRoutes = require("../modules/users/routes/userProfile.routes");
+const userNotificationRoutes = require("../modules/notifications/routes/userNotification.routes");
 
 const router =
   express.Router();
@@ -36,6 +37,7 @@ router.use(
 );
 
 router.use("/", userProfileRoutes);
+router.use("/notifications", userNotificationRoutes);
 
 /*
 |--------------------------------------------------------------------------
