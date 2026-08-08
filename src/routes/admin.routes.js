@@ -79,6 +79,7 @@ const adminVehicleRoutes = require("../modules/vehicles/routes/adminVehicle.rout
 const adminDriverRoutes = require("../modules/drivers/routes/adminDriver.routes");
 const adminSettingRoutes = require("../modules/settings/routes/adminSetting.routes");
 const activityLogRoutes = require("../modules/activity-logs/routes/activityLog.routes");
+const commissionRuleRoutes = require("../modules/commissions/routes/commissionRule.routes");
 
 const router =
   express.Router();
@@ -215,6 +216,7 @@ router.use("/vehicles", adminVehicleRoutes);
 router.use("/drivers", adminDriverRoutes);
 router.use("/settings", adminSettingRoutes);
 router.use("/activity-logs", activityLogRoutes);
+router.use("/commission-rules", commissionRuleRoutes);
 
 /*
 |--------------------------------------------------------------------------
