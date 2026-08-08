@@ -1,0 +1,12 @@
+"use strict";
+const router = require("express").Router(); const controller = require("../controllers/vendorDriver.controller"); const documents = require("../controllers/driverDocument.controller");
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware"); const { validate } = require("../../../middlewares/validate.middleware");
+const schema = require("../validations/driver.validation"); const documentSchema = require("../validations/driverDocument.validation");
+router.use(authenticate, requireAccountType("vendor"));
+router.get("/", validate(schema.listSchema), controller.list); router.post("/", validate(schema.createSchema), controller.create);
+router.get("/:driverId", validate(schema.paramsSchema), controller.get); router.patch("/:driverId", validate(schema.updateSchema), controller.update);
+router.patch("/:driverId/availability", validate(schema.availabilitySchema), controller.availability);
+router.post("/:driverId/reset-password", validate(schema.resetPasswordSchema), controller.resetPassword);
+router.get("/:driverId/documents", validate(schema.paramsSchema), documents.listVendor); router.post("/:driverId/documents", validate(documentSchema.createSchema), documents.create);
+router.patch("/:driverId/documents/:documentId", validate(documentSchema.updateSchema), documents.update); router.delete("/:driverId/documents/:documentId", validate(documentSchema.paramsSchema), documents.remove);
+router.delete("/:driverId", validate(schema.paramsSchema), controller.remove); module.exports = router;

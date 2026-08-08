@@ -1,0 +1,7 @@
+jest.mock("../../../src/modules/drivers/repositories/driver.repository", () => ({ getDetailsById: jest.fn(), list: jest.fn(), count: jest.fn(), hasActiveAssignment: jest.fn(), updateStatus: jest.fn(), softDelete: jest.fn() }));
+jest.mock("../../../src/services/refreshToken.service", () => ({ logoutAllDevices: jest.fn() }));
+const repository = require("../../../src/modules/drivers/repositories/driver.repository"); const tokens = require("../../../src/services/refreshToken.service"); const service = require("../../../src/modules/drivers/services/adminDriver.service");
+describe("admin driver service", () => { beforeEach(() => jest.clearAllMocks()); test("approves drivers and revokes prior sessions", async () => { repository.getDetailsById.mockResolvedValueOnce({ id: 5, status: "pending" }).mockResolvedValueOnce({ id: 5, status: "approved" }); repository.hasActiveAssignment.mockResolvedValue(false);
+  await service.updateStatus(5, "approved", 1); expect(repository.updateStatus).toHaveBeenCalledWith({ driverId: 5, status: "approved", approvedByAdminId: 1 }); expect(tokens.logoutAllDevices).toHaveBeenCalledWith({ userType: "driver", userId: 5 }); });
+  test("does not block an actively assigned driver", async () => { repository.getDetailsById.mockResolvedValue({ id: 5, status: "approved" }); repository.hasActiveAssignment.mockResolvedValue(true);
+    await expect(service.updateStatus(5, "blocked", 1)).rejects.toMatchObject({ errorCode: "DRIVER_HAS_ACTIVE_BOOKING" }); }); });

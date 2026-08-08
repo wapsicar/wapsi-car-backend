@@ -46,6 +46,7 @@ const bookingCancellationRoutes = require(
 
 const vendorProfileRoutes = require("../modules/vendors/routes/vendorProfile.routes");
 const vendorVehicleRoutes = require("../modules/vehicles/routes/vendorVehicle.routes");
+const vendorDriverRoutes = require("../modules/drivers/routes/vendorDriver.routes");
 
 const router =
   express.Router();
@@ -63,6 +64,7 @@ router.use(
 
 router.use("/", vendorProfileRoutes);
 router.use("/vehicles", vendorVehicleRoutes);
+router.use("/drivers", vendorDriverRoutes);
 
 /*
 |--------------------------------------------------------------------------

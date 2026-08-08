@@ -192,7 +192,7 @@ const getDetailsById = async (
           c.city_name,
           c.province_name,
 
-          a.full_name
+          a.name
             AS approved_by_admin_name
 
         FROM drivers d
@@ -953,6 +953,19 @@ const updateAvailabilityStatus =
     return result;
   };
 
+const hasActiveAssignment = async (driverId, connection = null) => {
+  const executor = getExecutor(connection);
+  const [rows] = await executor.execute(`
+    SELECT ba.id
+    FROM booking_assignments ba
+    INNER JOIN bookings b ON b.id = ba.booking_id AND b.deleted_at IS NULL
+    WHERE ba.driver_id = ? AND ba.status = 'active'
+      AND b.status IN ('confirmed', 'driver_on_the_way', 'driver_arrived', 'ride_started')
+    LIMIT 1
+  `, [driverId]);
+  return rows.length > 0;
+};
+
 /*
 |--------------------------------------------------------------------------
 | Mark Driver Available
@@ -1374,6 +1387,7 @@ module.exports = {
   updateCity,
   updateStatus,
   updateAvailabilityStatus,
+  hasActiveAssignment,
 
   markAvailable,
   markBusy,

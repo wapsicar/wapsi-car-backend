@@ -1,0 +1,20 @@
+"use strict";
+const repository = require("../repositories/driverDocument.repository");
+const driverRepository = require("../repositories/driver.repository");
+const { logoutAllDevices } = require("../../../services/refreshToken.service");
+const AppError = require("../../../utils/AppError");
+const assertDriver = async (driverId, vendorId = null) => { const driver = vendorId ? await driverRepository.findVendorDriverById({ driverId, vendorId }) : await driverRepository.findById(driverId);
+  if (!driver) throw new AppError("Driver not found", 404, "DRIVER_NOT_FOUND"); return driver; };
+const getDocument = async (driverId, documentId, vendorId = null) => { await assertDriver(driverId, vendorId); const document = await repository.findById(documentId);
+  if (!document || Number(document.driver_id) !== Number(driverId)) throw new AppError("Driver document not found", 404, "DRIVER_DOCUMENT_NOT_FOUND"); return document; };
+const listDocuments = async (driverId, vendorId = null) => { await assertDriver(driverId, vendorId); return repository.findByDriverId(driverId); };
+const createDocument = async (driverId, vendorId, data) => { await assertDriver(driverId, vendorId); if (await repository.findDuplicate({ driverId, documentType: data.documentType })) throw new AppError("This document type already exists", 409, "DRIVER_DOCUMENT_EXISTS");
+  const id = await repository.create({ driverId, ...data }); return getDocument(driverId, id, vendorId); };
+const updateDocument = async (driverId, documentId, vendorId, changes) => { const current = await getDocument(driverId, documentId, vendorId);
+  if (changes.documentType && await repository.findDuplicate({ driverId, documentType: changes.documentType, excludeDocumentId: documentId })) throw new AppError("This document type already exists", 409, "DRIVER_DOCUMENT_EXISTS");
+  await repository.update(documentId, changes); if (current.verification_status === "verified") { await driverRepository.updateStatus({ driverId, status: "pending" }); await logoutAllDevices({ userType: "driver", userId: driverId }); }
+  return getDocument(driverId, documentId, vendorId); };
+const verifyDocument = async (driverId, documentId, status, adminId) => { await getDocument(driverId, documentId); await repository.verify(documentId, status, adminId); return getDocument(driverId, documentId); };
+const deleteDocument = async (driverId, documentId, vendorId) => { const current = await getDocument(driverId, documentId, vendorId); await repository.remove(documentId);
+  if (current.verification_status === "verified") { await driverRepository.updateStatus({ driverId, status: "pending" }); await logoutAllDevices({ userType: "driver", userId: driverId }); } };
+module.exports = { listDocuments, createDocument, updateDocument, verifyDocument, deleteDocument };
