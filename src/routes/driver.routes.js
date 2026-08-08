@@ -35,6 +35,7 @@ const bookingRideOtpRoutes = require(
 const bookingCancellationRoutes = require(
   "../modules/bookings/routes/bookingCancellation.routes"
 );
+const ratingRoutes = require("../modules/ratings/routes/rating.routes");
 
 const router =
   express.Router();
@@ -100,6 +101,8 @@ router.use(
   "/",
   bookingCancellationRoutes
 );
+
+router.use("/ratings", ratingRoutes);
 
 /*
 |--------------------------------------------------------------------------
