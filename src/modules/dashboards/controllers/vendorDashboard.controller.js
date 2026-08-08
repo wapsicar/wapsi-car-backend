@@ -1,0 +1,1 @@
+"use strict";const service=require("../services/vendorDashboard.service");const ApiResponse=require("../../../utils/apiResponse");const asyncHandler=require("../../../utils/asyncHandler");const get=asyncHandler(async(req,res)=>ApiResponse.success(res,{dashboard:await service.getDashboard(req.auth.id,req.query)},"Dashboard fetched successfully"));module.exports={get};
