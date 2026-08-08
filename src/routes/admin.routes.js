@@ -66,6 +66,10 @@ const adminServiceRoutes = require(
   "../modules/service-catalog/routes/adminService.routes"
 );
 
+const adminAirportRoutes = require(
+  "../modules/airports/routes/adminAirport.routes"
+);
+
 const router =
   express.Router();
 
@@ -185,6 +189,11 @@ router.use(
 router.use(
   "/services",
   adminServiceRoutes
+);
+
+router.use(
+  "/airports",
+  adminAirportRoutes
 );
 
 /*
