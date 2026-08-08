@@ -1,0 +1,16 @@
+"use strict";
+const router = require("express").Router();
+const controller = require("../controllers/adminVendor.controller");
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware");
+const permissions = require("../../../middlewares/permission.middleware");
+const { validate } = require("../../../middlewares/validate.middleware");
+const schema = require("../validations/vendor.validation");
+router.use(authenticate, requireAccountType("admin"));
+router.get("/", permissions.requireViewPermission("vendors"), validate(schema.vendorListSchema), controller.list);
+router.get("/:vendorId", permissions.requireViewPermission("vendors"), validate(schema.vendorParamsSchema), controller.get);
+router.post("/", permissions.requireCreatePermission("vendors"), validate(schema.createVendorSchema), controller.create);
+router.patch("/:vendorId", permissions.requireEditPermission("vendors"), validate(schema.updateVendorSchema), controller.update);
+router.patch("/:vendorId/status", permissions.requireApprovePermission("vendors"), validate(schema.updateVendorStatusSchema), controller.updateStatus);
+router.post("/:vendorId/reset-password", permissions.requireEditPermission("vendors"), validate(schema.resetVendorPasswordSchema), controller.resetPassword);
+router.delete("/:vendorId", permissions.requireDeletePermission("vendors"), validate(schema.vendorParamsSchema), controller.remove);
+module.exports = router;

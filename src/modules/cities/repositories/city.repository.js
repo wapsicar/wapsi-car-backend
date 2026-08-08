@@ -39,6 +39,17 @@ const findById = async (cityId, { activeOnly = false, connection = null } = {}) 
   return rows[0] || null;
 };
 
+const findActiveByIds = async (cityIds, connection = null) => {
+  if (cityIds.length === 0) return [];
+  const placeholders = cityIds.map(() => "?").join(", ");
+  const [rows] = await execute(connection, `
+    SELECT ${CITY_COLUMNS}
+    FROM cities
+    WHERE status = 'active' AND id IN (${placeholders})
+  `, cityIds);
+  return rows;
+};
+
 const findAll = async ({ page = 1, limit = 20, search, status } = {}) => {
   const pagination = normalizePagination({ page, limit });
   const conditions = [];
@@ -153,6 +164,7 @@ const remove = async (cityId, connection = null) => {
 module.exports = {
   findPublic,
   findById,
+  findActiveByIds,
   findAll,
   findDuplicate,
   create,

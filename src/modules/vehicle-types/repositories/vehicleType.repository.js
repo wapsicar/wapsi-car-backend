@@ -22,6 +22,16 @@ const findById = async (vehicleTypeId, { activeOnly = false } = {}) => {
   return rows[0] || null;
 };
 
+const findActiveByIds = async (vehicleTypeIds) => {
+  if (vehicleTypeIds.length === 0) return [];
+  const placeholders = vehicleTypeIds.map(() => "?").join(", ");
+  const [rows] = await database.getPool().execute(
+    `SELECT ${columns} FROM vehicle_types WHERE status = 'active' AND id IN (${placeholders})`,
+    vehicleTypeIds
+  );
+  return rows;
+};
+
 const findAll = async ({ page = 1, limit = 20, search, status }) => {
   const offset = (page - 1) * limit;
   const conditions = [];
@@ -103,4 +113,4 @@ const remove = async (vehicleTypeId) => {
   return result.affectedRows > 0;
 };
 
-module.exports = { findPublic, findById, findAll, findDuplicate, create, update, remove };
+module.exports = { findPublic, findById, findActiveByIds, findAll, findDuplicate, create, update, remove };

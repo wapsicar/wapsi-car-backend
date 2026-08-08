@@ -44,6 +44,8 @@ const bookingCancellationRoutes = require(
   "../modules/bookings/routes/bookingCancellation.routes"
 );
 
+const vendorProfileRoutes = require("../modules/vendors/routes/vendorProfile.routes");
+
 const router =
   express.Router();
 
@@ -57,6 +59,8 @@ router.use(
   "/auth",
   vendorAuthRoutes
 );
+
+router.use("/", vendorProfileRoutes);
 
 /*
 |--------------------------------------------------------------------------

@@ -16,6 +16,15 @@ const findById = async (serviceId, { activeOnly = false } = {}) => {
   );
   return rows[0] || null;
 };
+const findActiveByIds = async (serviceIds) => {
+  if (serviceIds.length === 0) return [];
+  const placeholders = serviceIds.map(() => "?").join(", ");
+  const [rows] = await database.getPool().execute(
+    `SELECT ${columns} FROM services WHERE status = 'active' AND id IN (${placeholders})`,
+    serviceIds
+  );
+  return rows;
+};
 const findAll = async ({ page = 1, limit = 20, search, status }) => {
   const conditions = [];
   const params = [];
@@ -65,4 +74,4 @@ const remove = async (serviceId) => {
   return result.affectedRows > 0;
 };
 
-module.exports = { findPublic, findById, findAll, findDuplicate, create, update, remove };
+module.exports = { findPublic, findById, findActiveByIds, findAll, findDuplicate, create, update, remove };
