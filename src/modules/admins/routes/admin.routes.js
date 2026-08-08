@@ -1,0 +1,18 @@
+"use strict";
+const router = require("express").Router();
+const controller = require("../controllers/admin.controller");
+const profileController = require("../controllers/adminProfile.controller");
+const { authenticate, requireAccountType } = require("../../../middlewares/authentication.middleware");
+const permissions = require("../../../middlewares/permission.middleware");
+const { validate } = require("../../../middlewares/validate.middleware");
+const schema = require("../validations/admin.validation");
+router.use(authenticate, requireAccountType("admin"));
+router.get("/profile", profileController.get);
+router.patch("/profile", validate(schema.updateAdminProfileSchema), profileController.update);
+router.get("/", permissions.requireViewPermission("admins"), validate(schema.adminListSchema), controller.list);
+router.get("/:adminId", permissions.requireViewPermission("admins"), validate(schema.adminParamsSchema), controller.get);
+router.post("/", permissions.requireCreatePermission("admins"), validate(schema.createAdminSchema), controller.create);
+router.patch("/:adminId", permissions.requireEditPermission("admins"), validate(schema.updateAdminSchema), controller.update);
+router.post("/:adminId/reset-password", permissions.requireEditPermission("admins"), validate(schema.resetAdminPasswordSchema), controller.resetPassword);
+router.delete("/:adminId", permissions.requireDeletePermission("admins"), validate(schema.adminParamsSchema), controller.remove);
+module.exports = router;

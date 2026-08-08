@@ -72,6 +72,7 @@ const adminAirportRoutes = require(
 
 const roleRoutes = require("../modules/roles/routes/role.routes");
 const permissionRoutes = require("../modules/permissions/routes/permission.routes");
+const adminManagementRoutes = require("../modules/admins/routes/admin.routes");
 
 const router =
   express.Router();
@@ -201,6 +202,7 @@ router.use(
 
 router.use("/roles", roleRoutes);
 router.use("/permissions", permissionRoutes);
+router.use("/admins", adminManagementRoutes);
 
 /*
 |--------------------------------------------------------------------------
