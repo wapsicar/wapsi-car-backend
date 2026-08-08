@@ -58,6 +58,17 @@ module.exports = [
     }
   },
   {
+    files: ["tests/load/*.k6.js"],
+    languageOptions: {
+      sourceType: "module",
+      globals: {
+        __ENV: "readonly",
+        __VU: "readonly",
+        __ITER: "readonly"
+      }
+    }
+  },
+  {
     files: ["tests/**/*.js"],
     languageOptions: {
       globals: {

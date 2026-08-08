@@ -11,6 +11,7 @@ const otpRepository = require(
 const AppError = require(
   "../../../utils/AppError"
 );
+const { sendSms } = require("../../../services/sms.service");
 
 /*
 |--------------------------------------------------------------------------
@@ -389,8 +390,6 @@ const getExpiryDate = () => {
 | Send OTP
 |--------------------------------------------------------------------------
 |
-| Abhi SMS provider integrate nahi hua.
-|
 | Development mode:
 | OTP response mein return hoga.
 |
@@ -502,22 +501,22 @@ const sendOtp = async ({
       expiresAt
     });
 
-  /*
-  |--------------------------------------------------------------------------
-  | SMS Integration Placeholder
-  |--------------------------------------------------------------------------
-  |
-  | Future:
-  |
-  | await smsService.sendOtp({
-  |   mobile: normalizedMobile,
-  |   code,
-  |   purpose,
-  |   referenceType: reference.referenceType,
-  |   referenceId: reference.referenceId
-  | });
-  |
-  */
+  if (process.env.NODE_ENV === "production") {
+    try {
+      await sendSms({
+        to: normalizedMobile,
+        message: `${code} is your Wapsi Car verification code. It expires in ${OTP_EXPIRY_MINUTES} minutes. Do not share this code.`
+      });
+    } catch (error) {
+      await otpRepository.invalidateActiveByMobileAndPurpose({
+        mobile: normalizedMobile,
+        purpose,
+        referenceType: reference.referenceType,
+        referenceId: reference.referenceId
+      });
+      throw error;
+    }
+  }
 
   return {
     otp_id:
